@@ -92,6 +92,25 @@ class OwnerDecisionLifecycleTests(unittest.TestCase):
         replay = apply_owner_event(first, event)
         self.assertEqual(first, replay)
 
+    def test_old_event_replay_after_newer_event_does_not_revert_state(self):
+        first_event = self.event("defer", event_id="EV-DEFER-1", new_response_due_at="2026-12-02T08:00:00Z")
+        first = apply_owner_event(self.decision, first_event)
+        second_event = self.event("request_evidence", event_id="EV-EVIDENCE-2",
+                                  occurred_at="2026-11-30T10:00:00Z", reason="Need verifier log")
+        second = apply_owner_event(first, second_event)
+        replay = apply_owner_event(second, first_event)
+        self.assertEqual(replay["decision_state"], "evidence_requested")
+        self.assertEqual(replay["last_event_id"], "EV-EVIDENCE-2")
+
+    def test_event_time_cannot_move_backwards(self):
+        newer = self.event("defer", event_id="EV-LATER", occurred_at="2026-11-30T11:00:00Z",
+                           new_response_due_at="2026-12-02T08:00:00Z")
+        state = apply_owner_event(self.decision, newer)
+        older = self.event("request_evidence", event_id="EV-OLDER", occurred_at="2026-11-30T10:00:00Z",
+                           reason="Evidence needed")
+        with self.assertRaisesRegex(ValueError, "cannot move backwards"):
+            apply_owner_event(state, older)
+
     def test_terminal_decision_cannot_be_overwritten(self):
         approved = apply_owner_event(self.decision, self.event("approve"))
         with self.assertRaisesRegex(ValueError, "terminal"):
