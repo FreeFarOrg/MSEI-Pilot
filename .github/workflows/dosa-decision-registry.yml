@@ -1,0 +1,44 @@
+name: DOSA Decision Registry validation
+
+on:
+  pull_request:
+    paths:
+      - "prototype/dosa-decision-registry/**"
+      - ".github/workflows/dosa-decision-registry.yml"
+  push:
+    branches:
+      - "feature/dosa-decision-registry-v0.1"
+    paths:
+      - "prototype/dosa-decision-registry/**"
+      - ".github/workflows/dosa-decision-registry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run registry tests
+        working-directory: prototype/dosa-decision-registry
+        run: python -m unittest discover -s tests -v
+      - name: Validate registry schema
+        working-directory: prototype/dosa-decision-registry
+        run: |
+          python -m pip install jsonschema==4.23.0
+          if [ -s data/events.jsonl ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import validate
+          schema=json.loads(Path("schemas/decision-event.schema.json").read_text())
+          for line in Path("data/events.jsonl").read_text().splitlines():
+              if line.strip():
+                  validate(json.loads(line), schema)
+          PY
+          fi
