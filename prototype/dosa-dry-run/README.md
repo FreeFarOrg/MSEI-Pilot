@@ -10,12 +10,11 @@ A deterministic, standard-library-only prototype for the Development Operations 
 - Produces a pending owner decision card; silence never authorizes action.
 - Uses deterministic rules, not an LLM, so the first test isolates workflow and evidence logic from model hallucination.
 
-## Run
-
+## Glossary\n\nThe bilingual canonical glossary is in `glossary.json`. Generate deterministic views using `python glossary_views.py --sort acronym`, or choose `english_term`, `persian_term`, `category`, or `workflow_stage`. Glossary integrity and sorting are covered by unit tests.\n\n## Run\n
 From this directory:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v\npython glossary_views.py --sort category
 python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl
 ```
 
