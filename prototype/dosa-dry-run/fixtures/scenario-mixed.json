@@ -10,7 +10,7 @@
     "branch": "feature/dosa-dry-run-v0.1"
   },
   "data_quality": {
-    "status": "complete",
+    "status": "conflicted",
     "stale_sources": ["mock_ci_feed"],
     "missing_sources": [],
     "conflicts": ["builder-vs-reviewer"]
