@@ -21,6 +21,10 @@
       "then": {"properties": {"action": {"const": "expire"}}}
     },
     {
+      "if": {"properties": {"action": {"const": "expire"}}},
+      "then": {"properties": {"actor": {"const": "system"}}}
+    },
+    {
       "if": {"properties": {"action": {"const": "defer"}}},
       "then": {"required": ["new_response_due_at"]}
     },
