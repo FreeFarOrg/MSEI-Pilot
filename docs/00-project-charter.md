@@ -1,8 +1,9 @@
 # MSEI-Pilot — Project Charter
 
 **Status:** Draft baseline for controlled pilot  
-**Version:** 0.1.0  
+**Version:** 0.1.1  
 **Canonical repository:** `FreeFarOrg/MSEI-Pilot`  
+**Repository visibility:** Public  
 **Decision authority:** Human project owner
 
 ## 1. Purpose
@@ -43,6 +44,7 @@ Demonstrate one end-to-end, low-risk workflow:
 - **Reproducibility:** inputs, prompts/configuration versions, outputs, and test results are recorded.
 - **Provider/model diversity where useful:** independent review should reduce correlated error, not merely add another instance of the same reasoning path.
 - **Cost awareness:** quality gains must be measured against latency and cost.
+- **Public transparency with controlled changes:** anyone may inspect the public project, while changes to the canonical branch remain subject to review and human approval.
 
 ## 5. Success criteria
 
@@ -56,14 +58,14 @@ The pilot is successful only if it demonstrates:
 6. A measurable comparison against a single-agent baseline.
 7. Human-readable explanations for accepted, rejected, and unresolved findings.
 
-Numerical thresholds will be established after the first baseline run; they must not be invented retrospectively to make the pilot appear successful.
+Numerical thresholds will be established before the formal evaluation run; they must not be invented retrospectively to make the pilot appear successful.
 
 ## 6. Initial use-case selection
 
 The first use case should be a repository-contained engineering/documentation task with:
 - low consequence if incorrect;
 - clear acceptance criteria;
-- publicly or internally approved non-sensitive inputs;
+- publicly approved, non-sensitive inputs;
 - objective checks where possible;
 - no production credentials or external side effects.
 
@@ -72,10 +74,11 @@ The first use case should be a repository-contained engineering/documentation ta
 | ID | Decision | Status |
 |---|---|---|
 | D-001 | Use `FreeFarOrg/MSEI-Pilot` as the sole canonical repository | Accepted |
-| D-002 | Keep the repository private | Accepted |
+| D-002 | Make the canonical repository public | Accepted |
 | D-003 | Use branch + Pull Request + human approval workflow | Accepted as operating policy |
 | D-004 | Start with a controlled pilot, not unrestricted autonomy | Proposed baseline |
 | D-005 | Evaluate against a single-agent baseline | Proposed baseline |
+| D-006 | No open-source license or contribution license terms have been selected yet | Open; must be resolved before accepting reusable external code contributions |
 
 ## 8. Open decisions
 
@@ -85,3 +88,4 @@ The first use case should be a repository-contained engineering/documentation ta
 - Data classification and retention requirements.
 - CI/test platform and sandbox implementation.
 - Quantitative quality, latency, and cost thresholds.
+- Project license and contribution/IP terms.
