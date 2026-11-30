@@ -151,3 +151,29 @@ def append_audit_event(path: str | Path, event: dict[str, Any]) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def replay_owner_events(decision: dict[str, Any], path: str | Path) -> dict[str, Any]:
+    """Rebuild decision state from a JSONL event log; rejects malformed or cross-decision records."""
+    target = Path(path)
+    state = dict(decision)
+    seen_in_log: set[str] = set()
+    if not target.exists():
+        return state
+    for line_number, raw in enumerate(target.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        try:
+            event = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSONL event at line {line_number}: {exc.msg}") from exc
+        if not isinstance(event, dict):
+            raise ValueError(f"Event at line {line_number} must be a JSON object.")
+        event_id = event.get("event_id")
+        if not event_id:
+            raise ValueError(f"Event at line {line_number} has no event_id.")
+        if event_id in seen_in_log:
+            raise ValueError(f"Duplicate event_id in event log at line {line_number}: {event_id}")
+        seen_in_log.add(event_id)
+        state = apply_owner_event(state, event)
+    return state
