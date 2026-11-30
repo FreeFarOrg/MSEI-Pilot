@@ -24,7 +24,7 @@ def validate_read_only_request(method: str, url: str) -> None:
         raise ValueError("Only HTTPS github.com or api.github.com URLs are permitted.")
     if parsed.hostname == "api.github.com":
         allowed_path = re.fullmatch(
-            r"/repos/[^/]+/[^/]+/(?:pulls(?:/\\d+)?|issues(?:/\\d+)?|commits(?:/[0-9a-fA-F]+)?|actions/runs(?:/\\d+)?|branches(?:/[^/]+)?)",
+            r"/repos/[^/]+/[^/]+/(?:pulls(?:/\d+)?|issues(?:/\d+)?|commits(?:/[0-9a-fA-F]+)?|actions/runs(?:/\d+)?|branches(?:/[^/]+)?)",
             parsed.path,
         )
         if not allowed_path:
