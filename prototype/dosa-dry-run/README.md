@@ -15,7 +15,7 @@ From this directory:
 
 ```bash
 python -m unittest discover -s tests -v\npython glossary_views.py --sort category
-python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl
+python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl\n# Optional: replay explicit owner events\npython engine.py --input fixtures/scenario-mixed.json --owner-events out/owner-events.jsonl
 ```
 
 ## Scenario coverage
@@ -38,9 +38,9 @@ The report must:
 5. state that no response means no action;
 6. declare that no external action was performed.
 
-## v0.2 owner decision lifecycle\n\nThe `owner_decisions.py` module provides a deterministic event-driven lifecycle for owner responses. Supported owner actions are approve, reject, defer, request evidence, request revision, escalate, and acknowledge. The system may expire a decision only at or after its expiry timestamp. Decisions are bound to their decision ID, terminal states cannot be overwritten, all applied event IDs are retained for replay idempotency, and event timestamps cannot move backwards. Deadline evaluation can flag an overdue response without silently changing the decision state. Owner approval never grants technical execution authority. Silence remains pending until explicit expiry; it never becomes consent.\n\nThe JSONL writer appends events but is not tamper-proof, cryptographically signed, or durable storage. Do not treat it as a production audit ledger.\n\n## Known limitations
+## v0.2 owner decision lifecycle\n\nThe `owner_decisions.py` module provides a deterministic event-driven lifecycle for owner responses. Supported owner actions are approve, reject, defer, request evidence, request revision, escalate, and acknowledge. The system may expire a decision only at or after its expiry timestamp. Decisions are bound to their decision ID, terminal states cannot be overwritten, all applied event IDs are retained for replay idempotency, and event timestamps cannot move backwards. Deadline evaluation can flag an overdue response without silently changing the decision state. Owner approval never grants technical execution authority. Silence remains pending until explicit expiry; it never becomes consent.\n\nThe JSONL writer appends events and the replay function reconstructs state from them. The file is not tamper-proof, cryptographically signed, concurrency-safe, or durable storage. Do not treat it as a production audit ledger.\n\n## Known limitations
 
 - This is a deterministic rules baseline, not an autonomous AI agent.
 - Glossary validation currently exposes the canonical term set but does not yet scan arbitrary prose or source code.
-- The owner decision module now supports lifecycle events and an append-only JSONL writer, but these are not yet wired into the report engine, a scheduler, or a persistent event store.
+- The CLI can replay a supplied JSONL owner-event file into the report's decision card and write a reconstructed decision-state snapshot. This is local file-based replay, not a scheduler or durable multi-user event store.
 - No live GitHub adapter, authentication, scheduler, dashboard, or persistent database is included.
