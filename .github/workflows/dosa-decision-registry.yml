@@ -1,5 +1,4 @@
 name: DOSA Decision Registry validation
-
 on:
   pull_request:
     paths:
@@ -12,10 +11,8 @@ on:
       - "prototype/dosa-decision-registry/**"
       - ".github/workflows/dosa-decision-registry.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -24,21 +21,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run registry tests
+      - name: Run unit and recovery tests
         working-directory: prototype/dosa-decision-registry
         run: python -m unittest discover -s tests -v
-      - name: Validate registry schema
+      - name: Static security checks
         working-directory: prototype/dosa-decision-registry
         run: |
-          python -m pip install jsonschema==4.23.0
-          if [ -s data/events.jsonl ]; then
-            python - <<'PY'
-          import json
-          from pathlib import Path
-          from jsonschema import validate
-          schema=json.loads(Path("schemas/decision-event.schema.json").read_text())
-          for line in Path("data/events.jsonl").read_text().splitlines():
-              if line.strip():
-                  validate(json.loads(line), schema)
-          PY
+          python -m compileall -q .
+          if grep -RniE '(gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' . --exclude-dir=.git; then
+            echo "Potential secret detected"; exit 1
           fi
+          test ! -s data/events.jsonl || python -c "from registry import read_registry; read_registry('data/events.jsonl')"
