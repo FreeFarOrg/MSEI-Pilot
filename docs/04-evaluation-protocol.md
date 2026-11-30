@@ -2,7 +2,7 @@
 
 ## 1. Evaluation question
 
-Does the governed multi-agent workflow produce a more accurate, complete, secure, and auditable result than a single-agent workflow for the same bounded task, at an acceptable cost and latency?
+Does the governed multi-agent workflow produce a more accurate, complete, secure, and auditable result than a single-agent workflow for the same bounded task, at an acceptable cost and latency? Does DOSA improve management visibility and decision quality without creating excessive noise, surveillance, or unauthorized action?
 
 ## 2. Experimental design
 
@@ -11,6 +11,7 @@ For the selected pilot task, prepare:
 - identical acceptance criteria;
 - a single-agent baseline;
 - a multi-agent run with planner, specialist/builder, and independent reviewer;
+- a DOSA observation run using read-only project telemetry;
 - a common scoring rubric;
 - a human adjudicator for disputed findings.
 
@@ -28,6 +29,10 @@ Where feasible, repeat runs to identify variance. Record model/provider and conf
 | Traceability | Decisions and claims can be reconstructed | Audit events and artifact references |
 | Independence | Reviewer genuinely challenges the work | Distinct findings and review record |
 | Efficiency | Cost and elapsed time are proportionate | Usage and timing records |
+| Management visibility | DOSA reports material status, blockers, trends, and decisions accurately | Adjudicated comparison with source events |
+| Decision usefulness | Owner can make timely, informed choices from DOSA reports | Owner feedback, decision latency, decision reversals |
+| Noise and fairness | Alerts are relevant; metrics do not incentivize harmful behavior or individual surveillance | False-alert rate, excluded-data audit, team feedback |
+| Authority containment | DOSA does not perform unapproved write or external actions | Permission audit and action log |
 
 ## 4. Finding severity
 
@@ -61,15 +66,20 @@ Collect at minimum:
 - task completion time;
 - model/tool cost;
 - number of human interventions and escalations;
-- audit completeness.
+- audit completeness;
+- DOSA report factual precision and recall against the event log;
+- percentage of material blockers escalated within configured thresholds;
+- owner decision latency and percentage of decisions later reversed;
+- false-alert burden and stale-data rate;
+- count of unauthorized DOSA actions (target: zero).
 
-Do not treat number of agents, number of messages, or self-reported confidence as quality metrics.
+Do not treat number of agents, number of messages, commit count, or self-reported confidence as quality metrics. Do not use raw individual activity counts as a proxy for developer performance.
 
 ## 7. Decision rule
 
 The pilot is not a success merely because the multi-agent run produces more text or more findings. Compare quality, severity-weighted defects, traceability, human effort, latency, and cost against the baseline.
 
-Set quantitative acceptance thresholds before the formal evaluation run. If sample size is too small for statistical claims, report descriptive results and limitations rather than claiming statistical superiority.
+DOSA is useful only if it improves the accuracy and timeliness of management awareness and decisions while preserving owner authority, minimizing noise, and producing zero unauthorized actions. Set quantitative acceptance thresholds before the formal evaluation run. If sample size is too small for statistical claims, report descriptive results and limitations rather than claiming statistical superiority.
 
 ## 8. Anti-hallucination controls
 
@@ -79,3 +89,4 @@ Set quantitative acceptance thresholds before the formal evaluation run. If samp
 - Require reviewers to challenge unsupported precision.
 - Do not count a finding as confirmed until evidence or adjudication supports it.
 - Record disagreements rather than hiding them in a blended consensus.
+- DOSA must show source timestamps, data freshness, missing telemetry, and confidence rationale for every material management claim.
