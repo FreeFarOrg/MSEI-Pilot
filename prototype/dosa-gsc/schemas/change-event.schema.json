@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DOSA GSC Change Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "collection",
+    "resource_id",
+    "before",
+    "after",
+    "previous_snapshot_id",
+    "current_snapshot_id",
+    "observed_at",
+    "source"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^GSC-[A-F0-9]{24}$"
+    },
+    "event_type": {
+      "enum": [
+        "added",
+        "changed",
+        "removed"
+      ]
+    },
+    "collection": {
+      "enum": [
+        "branches",
+        "pull_requests",
+        "issues",
+        "workflow_runs",
+        "commits"
+      ]
+    },
+    "resource_id": {
+      "type": "string"
+    },
+    "before": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "after": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "previous_snapshot_id": {
+      "type": "string"
+    },
+    "current_snapshot_id": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "const": "github_snapshot_comparison"
+    }
+  },
+  "additionalProperties": false
+}

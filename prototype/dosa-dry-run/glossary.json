@@ -1,5 +1,5 @@
 {
-  "glossary_version": "0.3.0",
+  "glossary_version": "0.4.0",
   "project": "MSEI",
   "sort_methods": [
     "acronym",
@@ -300,6 +300,79 @@
       "category": "trust",
       "workflow_stage": "verification",
       "aliases": []
+    },
+    {
+      "id": "GSC",
+      "term_en": "GitHub Snapshot Collector",
+      "acronym": "GSC",
+      "term_fa": "جمع‌آورنده تصویر وضعیت گیت‌هاب",
+      "definition_fa": "مؤلفه فقط‌خواندنی که وضعیت مخزن را در یک زمان مشخص دریافت و به Snapshot استاندارد تبدیل می‌کند.",
+      "category": "integration",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "جمع‌آورنده Snapshot"
+      ]
+    },
+    {
+      "id": "Snapshot",
+      "term_en": "Repository Snapshot",
+      "acronym": "",
+      "term_fa": "تصویر وضعیت مخزن",
+      "definition_fa": "ثبت ساختاریافته و زمان‌دار از وضعیت منابع مخزن مانند شاخه‌ها، درخواست‌های ادغام، Issueها، اجرای گردش‌کار و Commitها.",
+      "category": "data",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "اسنپ‌شات",
+        "تصویر لحظه‌ای"
+      ]
+    },
+    {
+      "id": "Snapshot-Diff",
+      "term_en": "Snapshot Diff",
+      "acronym": "",
+      "term_fa": "مقایسه دو تصویر وضعیت",
+      "definition_fa": "فرایند مقایسه دو Snapshot برای شناسایی تغییرات افزوده‌شده، اصلاح‌شده یا حذف‌شده.",
+      "category": "analytics",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "اختلاف Snapshot"
+      ]
+    },
+    {
+      "id": "Change-Event",
+      "term_en": "Change Event",
+      "acronym": "",
+      "term_fa": "رویداد تغییر",
+      "definition_fa": "رکورد استاندارد و دارای شناسه یکتا که یک تغییر مشاهده‌شده بین دو Snapshot را ثبت می‌کند.",
+      "category": "audit",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "رویداد"
+      ]
+    },
+    {
+      "id": "Coverage",
+      "term_en": "Collection Coverage",
+      "acronym": "",
+      "term_fa": "پوشش جمع‌آوری",
+      "definition_fa": "بیان می‌کند که یک مجموعه داده به‌طور کامل دریافت شده یا فقط بخشی محدود از آن مشاهده شده است.",
+      "category": "data-quality",
+      "workflow_stage": "collection",
+      "aliases": [
+        "پوشش داده"
+      ]
+    },
+    {
+      "id": "False-Removal",
+      "term_en": "False Removal Alert",
+      "acronym": "",
+      "term_fa": "هشدار حذف کاذب",
+      "definition_fa": "اعلام اشتباه حذف یک منبع به دلیل ناقص بودن داده جمع‌آوری‌شده؛ GSC حذف را فقط در مجموعه‌هایی گزارش می‌کند که پوشش کامل آن‌ها تأیید شده باشد.",
+      "category": "risk",
+      "workflow_stage": "verification",
+      "aliases": [
+        "حذف کاذب"
+      ]
     }
   ]
 }

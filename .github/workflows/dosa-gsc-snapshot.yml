@@ -1,0 +1,117 @@
+name: DOSA GSC Snapshot (read-only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/dosa-gsc-v0.1"
+    paths:
+      - "prototype/dosa-gsc/**"
+      - ".github/workflows/dosa-gsc-snapshot.yml"
+  pull_request:
+    paths:
+      - "prototype/dosa-gsc/**"
+      - ".github/workflows/dosa-gsc-snapshot.yml"
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+
+jobs:
+  collect-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install jsonschema==4.23.0
+      - name: Collect GitHub snapshot (read-only)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {owner, repo} = context.repo;
+            const [repository, branches, pulls, issues, workflowRuns, commits] = await Promise.all([
+              github.rest.repos.get({owner, repo}),
+              github.paginate(github.rest.repos.listBranches, {owner, repo, per_page: 100}),
+              github.paginate(github.rest.pulls.list, {owner, repo, state: 'all', per_page: 100}),
+              github.paginate(github.rest.issues.listForRepo, {owner, repo, state: 'all', per_page: 100}),
+              github.rest.actions.listWorkflowRunsForRepo({owner, repo, per_page: 100}),
+              github.rest.repos.listCommits({owner, repo, per_page: 20})
+            ]);
+            const repoData = repository.data;
+            const issueOnly = issues.filter(item => !item.pull_request);
+            const snapshot = {
+              captured_at: new Date().toISOString(),
+              repository: {
+                full_name: repoData.full_name,
+                default_branch: repoData.default_branch,
+                visibility: repoData.visibility,
+                archived: repoData.archived
+              },
+              scope: {
+                branches: 'all',
+                pull_requests: 'all_open_and_closed',
+                issues: 'all_non_pull_request_issues',
+                workflow_runs: 'latest_100',
+                commits: 'latest_20'
+              },
+              coverage: {
+                branches: {complete: true, scope: 'all_paginated'},
+                pull_requests: {complete: true, scope: 'all_paginated'},
+                issues: {complete: true, scope: 'all_paginated'},
+                workflow_runs: {complete: false, scope: 'latest_100'},
+                commits: {complete: false, scope: 'latest_20'}
+              },
+              branches: branches.map(x => ({
+                name: x.name, sha: x.commit.sha, protected: x.protected
+              })),
+              pull_requests: pulls.map(x => ({
+                number: x.number, state: x.state, draft: x.draft,
+                base: x.base.ref, head_sha: x.head.sha,
+                updated_at: x.updated_at, merged_at: x.merged_at,
+                html_url: x.html_url
+              })),
+              issues: issueOnly.map(x => ({
+                number: x.number, state: x.state, title: x.title,
+                updated_at: x.updated_at, html_url: x.html_url
+              })),
+              workflow_runs: workflowRuns.data.workflow_runs.map(x => ({
+                id: x.id, status: x.status, conclusion: x.conclusion,
+                head_sha: x.head_sha, event: x.event,
+                updated_at: x.updated_at, html_url: x.html_url
+              })),
+              commits: commits.data.map(x => ({
+                sha: x.sha, message: x.commit.message.split('\n')[0],
+                date: x.commit.committer.date, html_url: x.html_url
+              }))
+            };
+            fs.mkdirSync('prototype/dosa-gsc/out', {recursive: true});
+            fs.writeFileSync(
+              'prototype/dosa-gsc/out/snapshot.json',
+              JSON.stringify(snapshot, null, 2) + '\n'
+            );
+      - name: Normalize and fingerprint snapshot
+        working-directory: prototype/dosa-gsc
+        run: python gsc.py --current out/snapshot.json --output out/normalized-snapshot.json
+      - name: Run GSC unit tests
+        working-directory: prototype/dosa-gsc
+        run: python -m unittest discover -s tests -v
+      - name: Validate snapshot contract
+        working-directory: prototype/dosa-gsc
+        run: python -m jsonschema -i out/normalized-snapshot.json schemas/snapshot.schema.json
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dosa-gsc-snapshot-${{ github.run_id }}
+          path: |
+            prototype/dosa-gsc/out/snapshot.json
+            prototype/dosa-gsc/out/normalized-snapshot.json
+          if-no-files-found: error
+          retention-days: 14

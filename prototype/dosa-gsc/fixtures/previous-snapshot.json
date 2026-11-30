@@ -1,0 +1,80 @@
+{
+  "captured_at": "2026-11-30T08:00:00Z",
+  "repository": {
+    "full_name": "FreeFarOrg/MSEI-Pilot",
+    "default_branch": "main",
+    "visibility": "public",
+    "archived": false
+  },
+  "scope": {
+    "branches": "all",
+    "pull_requests": "all_open_and_closed",
+    "issues": "all_non_pr_issues",
+    "workflow_runs": "latest_100",
+    "commits": "latest_20"
+  },
+  "coverage": {
+    "branches": {
+      "complete": true,
+      "scope": "all"
+    },
+    "pull_requests": {
+      "complete": true,
+      "scope": "all"
+    },
+    "issues": {
+      "complete": true,
+      "scope": "all"
+    },
+    "workflow_runs": {
+      "complete": false,
+      "scope": "latest_100"
+    },
+    "commits": {
+      "complete": false,
+      "scope": "latest_20"
+    }
+  },
+  "branches": [
+    {
+      "name": "main",
+      "sha": "08e3ac9",
+      "protected": true
+    },
+    {
+      "name": "feature/dosa-dry-run-v0.1",
+      "sha": "ae03b2f",
+      "protected": false
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 2,
+      "state": "open",
+      "draft": true,
+      "base": "bootstrap/msei-foundation",
+      "head_sha": "ae03b2f"
+    }
+  ],
+  "issues": [
+    {
+      "number": 2,
+      "state": "open",
+      "title": "DOSA v0.3: Evidence Firewall & Read-only GitHub Adapter"
+    }
+  ],
+  "workflow_runs": [
+    {
+      "id": 46375831191,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "ae03b2f"
+    }
+  ],
+  "commits": [
+    {
+      "sha": "ae03b2f",
+      "message": "feat(dosa): add Evidence Firewall"
+    }
+  ]
+}
