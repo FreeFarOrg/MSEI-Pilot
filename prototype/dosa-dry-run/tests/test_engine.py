@@ -60,6 +60,41 @@ class DosaDryRunTests(unittest.TestCase):
         self.assertEqual(task18["evidence_ids"], ["EVD-MOCK-ISSUE-18"])
         self.assertNotIn("EVD-MOCK-ISSUE-17", task18["evidence_ids"])
 
+    def test_duplicate_evidence_ids_are_rejected(self):
+        duplicate = dict(self.data["evidence"][0])
+        self.data["evidence"].append(duplicate)
+        with self.assertRaisesRegex(ValueError, "Duplicate evidence_id"):
+            assess(self.data)
+
+    def test_missing_evidence_id_is_rejected(self):
+        self.data["evidence"].append({"source_type": "synthetic"})
+        with self.assertRaisesRegex(ValueError, "non-empty evidence_id"):
+            assess(self.data)
+
+    def test_audit_event_id_changes_for_a_new_generation_but_is_replay_stable(self):
+        first = assess(self.data)["audit_events"][0]["event_id"]
+        replay = assess(self.data)["audit_events"][0]["event_id"]
+        self.assertEqual(first, replay)
+        changed = dict(self.data)
+        changed["generated_at"] = "2026-11-30T17:00:00Z"
+        next_run = assess(changed)["audit_events"][0]["event_id"]
+        self.assertNotEqual(first, next_run)
+
+    def test_evidence_presence_alone_does_not_claim_high_confidence(self):
+        report = assess(self.data)
+        self.assertTrue(all(r["confidence"] == "low" for r in report["risks"]))
+
+    def test_verified_completion_requires_ci_success_and_no_review_disagreement(self):
+        self.data["tasks"] = [dict(self.data["tasks"][1])]
+        task = self.data["tasks"][0]
+        task["verified_complete"] = True
+        task["ci_status"] = "success"
+        report = assess(self.data)
+        self.assertEqual(report["work_items"][0]["status"], "completed_verified")
+        task["reviewer_disagreement"] = True
+        report = assess(self.data)
+        self.assertNotEqual(report["work_items"][0]["status"], "completed_verified")
+
     def test_no_external_actions(self):
         report = assess(self.data)
         boundary = report["execution_boundary"]
