@@ -31,3 +31,12 @@ jobs:
       - name: Generate sample report
         working-directory: prototype/dosa-dry-run
         run: python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl
+      - name: Upload sample report and audit log
+        uses: actions/upload-artifact@v4
+        with:
+          name: dosa-dry-run-report
+          path: |
+            prototype/dosa-dry-run/out/report.json
+            prototype/dosa-dry-run/out/audit.jsonl
+          if-no-files-found: error
+          retention-days: 7
