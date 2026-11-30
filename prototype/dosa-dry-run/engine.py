@@ -153,7 +153,8 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
                 "approve", "request_evidence", "request_revision",
                 "defer", "reject", "escalate", "acknowledge"
             ],
-            "recommended_option": "approve",
+            "recommended_option": None,
+            "recommendation_basis": "No owner response is preselected; the owner must choose explicitly.",
             "scope": {"permitted_effect": "read_only_investigation_only"},
             "evidence_ids": sorted({eid for risk in risks for eid in risk["evidence_ids"]}),
             "response_due_at": data.get("response_due_at"),
@@ -235,9 +236,32 @@ def main() -> None:
     parser.add_argument("--input", default="fixtures/scenario-mixed.json")
     parser.add_argument("--output", default="out/report.json")
     parser.add_argument("--audit", default="out/audit.jsonl")
+    parser.add_argument("--owner-events", default=None,
+                        help="Optional JSONL file of explicit owner/system events to replay.")
+    parser.add_argument("--decision-state", default="out/decision-state.json")
     args = parser.parse_args()
     source = json.loads(Path(args.input).read_text(encoding="utf-8"))
     report = assess(source)
+    if report["decisions"]:
+        from owner_decisions import deadline_status, initial_decision, replay_owner_events
+        card = report["decisions"][0]
+        state = initial_decision(
+            card["decision_id"], source["generated_at"],
+            card["response_due_at"], card["expires_at"],
+        )
+        if args.owner_events:
+            state = replay_owner_events(state, args.owner_events)
+        card.update({
+            "decision_state": state["decision_state"],
+            "owner_response": state["owner_response"],
+            "response_due_at": state["response_due_at"],
+            "execution_authorized": state["execution_authorized"],
+            "deadline_status": deadline_status(state, source["generated_at"]),
+            "last_event_id": state["last_event_id"],
+        })
+        state_path = Path(args.decision_state)
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
