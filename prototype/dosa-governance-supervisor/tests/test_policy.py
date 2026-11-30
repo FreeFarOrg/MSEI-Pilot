@@ -139,6 +139,22 @@ class PolicyTests(unittest.TestCase):
                          policy_version="0.1.0", evidence=[{"evidence_id": []}],
                          items=[])
 
+    def test_registry_rejects_malformed_action_type(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.jsonl"
+            row = registry_row()
+            row["action"] = ["approve"]
+            row["record_hash"] = _record_hash(row)
+            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unsupported_action"):
+                verify_registry(path)
+
+    def test_report_rejects_malformed_class_type(self):
+        with self.assertRaisesRegex(ValueError, "report_item_class_invalid"):
+            build_report(report_id="R-4", generated_at="2026-11-30T12:00:00Z",
+                         policy_version="0.1.0", evidence=[{"evidence_id": "E-1"}],
+                         items=[{"class": [], "statement": "bad", "evidence_refs": ["E-1"]}])
+
     def test_registry_tamper_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
