@@ -5,7 +5,11 @@ A deterministic, standard-library-only prototype for the Development Operations 
 ## Safety boundary
 
 - Uses synthetic fixture data only.
-- Does not connect to GitHub or any external service.
+- Does not poll GitHub or any external service; GitHub payloads are supplied by an authorized GET-only connector and normalized locally.
+- Evidence integrity is derived from source class and provenance; producer-supplied integrity labels are ignored.
+- Unknown, incomplete, impossible-timeline, or non-canonical evidence is quarantined and reduces report data quality.
+- Synthetic fixture records can never be promoted to source-observed, test-observed, or human-confirmed evidence.
+- The GitHub adapter is a pure payload normalizer and GET policy checker; it performs no network calls and has no credentials or write methods.
 - Does not write to a repository, create issues, comment, merge, deploy, or change permissions.
 - Produces a pending owner decision card; silence never authorizes action.
 - Uses deterministic rules, not an LLM, so the first test isolates workflow and evidence logic from model hallucination.
@@ -43,4 +47,17 @@ The report must:
 - This is a deterministic rules baseline, not an autonomous AI agent.
 - Glossary validation currently exposes the canonical term set but does not yet scan arbitrary prose or source code.
 - The CLI can replay a supplied JSONL owner-event file into the report's decision card and write a reconstructed decision-state snapshot. This is local file-based replay, not a scheduler or durable multi-user event store.
-- No live GitHub adapter, authentication, scheduler, dashboard, or persistent database is included.
+- No live GitHub polling, authentication management, scheduler, dashboard, or persistent database is included. An authorized external connector must retrieve GitHub data and pass the payload to the read-only normalizer.
+
+
+## Evidence Firewall and GitHub read-only boundary
+
+`evidence_firewall.py` derives evidence trust from source type and provenance rather than trusting producer-supplied integrity labels. It quarantines unknown sources, missing provenance, invalid timestamps, impossible timelines, and non-canonical GitHub URLs. Evidence older than the configured seven-day window is flagged stale. Synthetic fixture evidence remains synthetic and cannot qualify as independent verification.
+
+`github_readonly.py` normalizes GitHub pull request, issue, commit, and Actions run payloads returned by an authorized GET-only connector. It rejects non-GET methods and non-allowlisted API paths. It does not perform HTTP requests, hold tokens, or mutate GitHub.
+
+Example integration boundary:
+1. An authorized connector performs a GET request to a supported GitHub API endpoint.
+2. The resulting JSON payload and retrieval timestamp are passed to `normalize_github_payload`.
+3. The normalized evidence envelope is passed through `inspect_evidence`.
+4. Only accepted evidence is available to the report engine; quarantined items are listed in the report and force conflicted data quality.
