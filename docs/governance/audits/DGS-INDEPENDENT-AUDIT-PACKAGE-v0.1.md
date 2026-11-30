@@ -3,7 +3,7 @@
 **Package ID:** `DGS-IA-PACK-001`  
 **Repository:** `FreeFarOrg/MSEI-Pilot`  
 **PR:** [#6 — DOSA Governance Supervisor MVP](https://github.com/FreeFarOrg/MSEI-Pilot/pull/6)  
-**Review target head:** `7f2cfbca06e261cdb9a5a1fa1814701715d899c6`  
+**Review target head at package preparation:** `1d00fa2b0ffa062834d1d508ed2ffed932912776` (current PR head; documentation-only commits followed the tested runtime/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`).  
 **PR base:** `feature/dosa-decision-registry-v0.2` at `51aff84438a695fe03dfcf4d52cede26dc8cf2f2`  
 **Constitution:** `MSEI-DOSA-GOV-001 v0.1.0`  
 **Owner ratification event:** `DOSA-CONST-RATIFY-2026-11-30-001`  
@@ -57,7 +57,7 @@ The machine-readable companion manifest is `DGS-IA-EVIDENCE-MANIFEST-v0.1.json`.
 | DGS CI successful run | [46494249639](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249639) |
 | Registry CI/schema successful run | [46494249926](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249926) |
 
-The two successful workflow runs above executed on code/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`. PR head `7f2cfbca...` added documentation only afterwards. The audit package itself is a further documentation-only addition and will have a later head SHA. The auditor must verify the actual changed-file diff and run status for the final head before issuing a verdict.
+The two successful workflow runs above executed on code/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`. Subsequent commits `7f2cfbca...`, `16469316...`, and `1d00fa2...` added documentation only; the last is the current PR head at package preparation. The auditor must verify the actual changed-file diff and run status for the final head before issuing a verdict.
 
 ## 4. Preliminary internal findings — challenge these independently
 
@@ -71,7 +71,7 @@ These are triage findings by the implementation-side assistant, **not independen
 | IA-04 | High | Evidence references are only checked as non-empty strings in the policy evaluator. The report builder checks that references exist in the supplied evidence array, but does not verify source authenticity, integrity, freshness, or whether the evidence actually supports the statement. | `dgs/policy.py`, `dgs/report.py`. Test fabricated, stale, inaccessible, and semantically irrelevant evidence. |
 | IA-05 | High | EmergencyHold resume authorization is a role string plus a non-empty decision reference. A caller can supply `human_owner`; no human authentication, signed approval, scope binding, or expiry is checked. | `dgs/policy.py`; README explicitly says this is not authentication. Test spoofed owner role and cross-hold decision references. |
 | IA-06 | Medium | DGS Registry adapter performs structural/hash checks but does not itself enforce the complete JSON Schema. CI separately validates the committed event file against schema, but runtime adapter and CI validation are distinct controls. | `dgs/registry_adapter.py`; `schemas/decision-event.schema.json`; workflow. Test fields/types and semantic conditions omitted by the adapter. |
-| IA-07 | Medium | The ratification event is schema-validated by CI, but the workflow shown does not execute a hash-chain verification against the committed `data/events.jsonl`. A successful schema check alone does not prove its record hash. | `.github/workflows/dosa-decision-registry.yml`; `data/events.jsonl`. Independently recompute the canonical hash and previous-hash chain. |
+| IA-07 | Medium | CI validates the event schema but does not execute a hash-chain verification against the committed `data/events.jsonl`. An implementation-side recomputation of the exact canonical JSON record produced SHA-256 `e37c4fb17a3d71131a3552a48a5ea9e8e756bb13fc14f4fd50bc89141941a5d3`, matching the stored `record_hash`; this is not an independent auditor's verification and does not replace automated chain validation. | `.github/workflows/dosa-decision-registry.yml`; `data/events.jsonl`. Reviewer must independently recompute the hash and previous-hash chain. |
 | IA-08 | Medium | Registry append path reads/verifies and then appends without an exclusive writer lock or transactional compare-and-swap. Concurrent writers can race on sequence and previous hash. | `prototype/dosa-decision-registry/registry.py`. Stress with concurrent writers; do not infer single-writer safety from unit tests. |
 | IA-09 | Medium | GitHub Actions use major-version tags (`actions/checkout@v4`, `actions/setup-python@v5`) rather than immutable commit SHAs. | Both workflow YAML files. Assess supply-chain exposure and recommend SHA pinning. |
 | IA-10 | High | PR base branch `feature/dosa-decision-registry-v0.2` was observed as unprotected; branch protection / required checks must be verified for the actual base, not only `main`. | PR metadata and repository settings evidence. Re-check live settings; connector limitations may prevent direct verification. |
