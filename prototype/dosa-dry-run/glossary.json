@@ -1,5 +1,5 @@
 {
-  "glossary_version": "0.2.0",
+  "glossary_version": "0.3.0",
   "project": "MSEI",
   "sort_methods": [
     "acronym",
@@ -219,6 +219,86 @@
       "definition_fa": "روش نگهداری تاریخچه تغییرات به شکل رویدادهای متوالی؛ بازسازی وضعیت از رویدادها ممکن است.",
       "category": "architecture",
       "workflow_stage": "audit",
+      "aliases": []
+    },
+    {
+      "id": "GitHub-Read-Only-Adapter",
+      "term_en": "GitHub Read-only Adapter",
+      "acronym": "",
+      "term_fa": "مبدل فقط‌خواندنی گیت‌هاب",
+      "definition_fa": "لایه‌ای برای تبدیل پاسخ‌های دریافتی از رابط مجاز GET گیت‌هاب به رکوردهای شواهد استاندارد؛ فاقد عملیات نوشتن و دریافت مستقیم شبکه در نسخه فعلی.",
+      "category": "integration",
+      "workflow_stage": "integration",
+      "aliases": [
+        "مبدل گیت‌هاب"
+      ]
+    },
+    {
+      "id": "Provenance",
+      "term_en": "Evidence Provenance",
+      "acronym": "",
+      "term_fa": "تبارشناسی و منشأ شواهد",
+      "definition_fa": "اطلاعات قابل پیگیری درباره منبع، شناسه، زمان مشاهده، زمان دریافت و نسخه داده که امکان بررسی اصالت و زمینه یک شاهد را فراهم می‌کند.",
+      "category": "trust",
+      "workflow_stage": "verification",
+      "aliases": [
+        "منشأ شواهد"
+      ]
+    },
+    {
+      "id": "Quarantine",
+      "term_en": "Evidence Quarantine",
+      "acronym": "",
+      "term_fa": "قرنطینه شواهد",
+      "definition_fa": "جدا نگه‌داشتن شواهد ناقص، ناشناخته، ناسازگار یا فاقد منشأ کافی تا زمان بررسی؛ این شواهد نباید در استنتاج معتبر استفاده شوند.",
+      "category": "trust",
+      "workflow_stage": "verification",
+      "aliases": [
+        "قرنطینه"
+      ]
+    },
+    {
+      "id": "Synthetic-Fixture",
+      "term_en": "Synthetic Fixture",
+      "acronym": "",
+      "term_fa": "داده آزمایشی مصنوعی",
+      "definition_fa": "داده‌ای ساخته‌شده برای آزمون نرم‌افزار که نباید به‌عنوان مشاهده واقعی از GitHub یا تأیید مستقل تلقی شود.",
+      "category": "testing",
+      "workflow_stage": "testing",
+      "aliases": [
+        "داده ساختگی آزمایش"
+      ]
+    },
+    {
+      "id": "Evidence-Freshness",
+      "term_en": "Evidence Freshness",
+      "acronym": "",
+      "term_fa": "تازگی شواهد",
+      "definition_fa": "میزان نزدیکی زمانی مشاهده یک شاهد به زمان ارزیابی؛ شاهد کهنه می‌تواند از افزایش سطح اطمینان جلوگیری کند.",
+      "category": "trust",
+      "workflow_stage": "verification",
+      "aliases": [
+        "تازگی داده"
+      ]
+    },
+    {
+      "id": "Source-Observed",
+      "term_en": "Source Observed",
+      "acronym": "",
+      "term_fa": "مشاهده‌شده از منبع",
+      "definition_fa": "شاهدی که از یک منبع مشخص مانند پاسخ API گیت‌هاب دریافت و همراه شناسه و زمان دریافت ثبت شده است؛ به‌تنهایی صحت معنایی همه ادعاها را تضمین نمی‌کند.",
+      "category": "trust",
+      "workflow_stage": "verification",
+      "aliases": []
+    },
+    {
+      "id": "Test-Observed",
+      "term_en": "Test Observed",
+      "acronym": "",
+      "term_fa": "مشاهده‌شده در آزمون",
+      "definition_fa": "نتیجه‌ای که به یک اجرای آزمون مشخص و قابل ارجاع متصل است؛ اعتبار آن به کیفیت آزمون و استقلال اجرا وابسته است.",
+      "category": "trust",
+      "workflow_stage": "verification",
       "aliases": []
     }
   ]
