@@ -3,9 +3,10 @@
   "repository": "FreeFarOrg/MSEI-Pilot",
   "pull_request": 6,
   "review_target": {
-    "head_sha": "6293caacfcd14ebb02dfc8a1c7f76b5e0b863a10",
     "base_branch": "feature/dosa-decision-registry-v0.2",
-    "base_sha": "51aff84438a695fe03dfcf4d52cede26dc8cf2f2"
+    "base_sha": "51aff84438a695fe03dfcf4d52cede26dc8cf2f2",
+    "code_review_baseline_sha": "7e952a902b4491053335388b31abbfcfe13f7de2",
+    "instruction": "Fetch the live PR #6 head at audit time and review the complete base...head diff; this manifest's baseline is the last runtime/schema commit with successful CI."
   },
   "constitution": {
     "id": "MSEI-DOSA-GOV-001",
@@ -51,7 +52,7 @@
     ".github/workflows/dosa-governance-supervisor.yml",
     ".github/workflows/dosa-decision-registry.yml"
   ],
-  "package_commit": "6293caacfcd14ebb02dfc8a1c7f76b5e0b863a10",
+  "package_commit": "e5a6f60d6f7ae8270add4f83ce4aa9434aab70db",
   "limitations": [
     "Workflow results are for code/schema commit 7e952a902b4491053335388b31abbfcfe13f7de2; documentation-only changes followed.",
     "This manifest does not prove the event hash-chain is valid; the independent reviewer must recompute it.",
