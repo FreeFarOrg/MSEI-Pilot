@@ -75,8 +75,9 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             if parse_time(task["observed_at"]) > parse_time(task["due_at"]) and not task.get("verified_complete"):
                 promote("at_risk", 4)
                 reasons.append("Observed time is later than the due time and completion is not verified.")
-                add_risk(f"RSK-{tid}-DELAY", "high", "Delivery delay", 
-                         f"Task {tid} is past its stated due time without verified completion.", refs)
+                add_risk(f"RSK-{tid}-DELAY", "high", "Delivery delay",
+                         f"Task {tid} is past its stated due time without verified completion.",
+                         [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_issue"])
         if task.get("blocked"):
             promote("blocked", 0)
             reasons.append("Task is explicitly marked blocked.")
@@ -86,17 +87,20 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             promote("attention", 3)
             reasons.append("Continuous Integration check failed.")
             add_risk(f"RSK-{tid}-CI", "high", "Automated check failed",
-                     f"Task {tid} has a failing CI check.", refs)
+                     f"Task {tid} has a failing CI check.",
+                     [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_ci"])
         if task.get("builder_claimed_complete") and not task.get("verified_complete"):
             promote("completed_unverified", 2)
             reasons.append("Builder claims completion, but acceptance evidence is absent or incomplete.")
             add_risk(f"RSK-{tid}-UNVERIFIED", "high", "Completion is unverified",
-                     f"Task {tid} cannot be marked completed_verified.", refs)
+                     f"Task {tid} cannot be marked completed_verified.",
+                     [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_builder_claim"])
         if task.get("reviewer_disagreement"):
             promote("attention", 3)
             reasons.append("Builder and Independent Reviewer assessments conflict.")
             add_risk(f"RSK-{tid}-REVIEW", "medium", "Independent review disagreement",
-                     f"Task {tid} requires reconciliation of reviewer findings.", refs)
+                     f"Task {tid} requires reconciliation of reviewer findings.",
+                     [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_review"])
         if not refs or any(eid not in ev for eid in refs):
             reasons.append("One or more task evidence references are missing or invalid.")
             if status == "in_progress":
