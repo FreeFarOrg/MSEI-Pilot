@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from evidence_firewall import inspect_evidence
+
 SCHEMA_VERSION = "0.1.0"
 ALLOWED_DELIVERY = {
     "on_track", "attention", "blocked", "at_risk",
@@ -31,19 +33,15 @@ def evidence_index(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 def assess(data: dict[str, Any]) -> dict[str, Any]:
     """Generate an evidence-linked report; never performs external actions."""
-    evidence = data.get("evidence", [])
-    evidence_ids = [item.get("evidence_id") for item in evidence]
-    if any(not item_id for item_id in evidence_ids):
-        raise ValueError("Every evidence record must have a non-empty evidence_id.")
-    if len(evidence_ids) != len(set(evidence_ids)):
-        raise ValueError("Duplicate evidence_id values are not permitted.")
+    firewall_result = inspect_evidence(data.get("evidence", []), data["generated_at"])
+    evidence = firewall_result["accepted"]
     ev = evidence_index(evidence)
     quality = data.get("data_quality", {})
     stale = list(quality.get("stale_sources", []))
     missing = list(quality.get("missing_sources", []))
     conflicts = list(quality.get("conflicts", []))
     quality_status = "complete"
-    if conflicts:
+    if conflicts or firewall_result["quarantined"]:
         quality_status = "conflicted"
     elif missing:
         quality_status = "unavailable"
@@ -105,7 +103,7 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
         verification_ids = task.get("verification_evidence_ids", [])
         verification_evidence_valid = bool(verification_ids) and all(
             eid in ev
-            and ev[eid].get("source_type") == "synthetic_verification"
+            and ev[eid].get("source_type") == "verifier_test_result"
             and ev[eid].get("integrity") in {"test_observed", "human_confirmed"}
             for eid in verification_ids
         )
@@ -216,6 +214,14 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
         "risks": risks,
         "decisions": decisions,
         "evidence": evidence,
+        "evidence_firewall": {
+            "rules_version": firewall_result["rules_version"],
+            "status": firewall_result["status"],
+            "accepted_count": len(evidence),
+            "quarantined": firewall_result["quarantined"],
+            "stale_evidence_ids": firewall_result["stale_evidence_ids"],
+            "trust_model": "source_derived_not_producer_supplied",
+        },
         "limitations": (["Synthetic fixture data; not live repository telemetry."]
                         + (["Telemetry is not complete; status is not fully reliable."] if quality_status != "complete" else [])),
         "glossary_check": glossary_check,
