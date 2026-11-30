@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from owner_decisions import (
-    append_audit_event, apply_owner_event, deadline_status, initial_decision,
+    append_audit_event, apply_owner_event, deadline_status, initial_decision, replay_owner_events,
 )
 
 
@@ -143,6 +143,28 @@ class OwnerDecisionLifecycleTests(unittest.TestCase):
         event["decision_id"] = "DEC-OTHER"
         with self.assertRaisesRegex(ValueError, "does not match"):
             apply_owner_event(self.decision, event)
+
+    def test_replay_rebuilds_state_from_event_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.jsonl"
+            first = self.event("defer", event_id="EV-1",
+                               new_response_due_at="2026-12-02T08:00:00Z")
+            second = self.event("request_evidence", event_id="EV-2",
+                                occurred_at="2026-11-30T10:00:00Z", reason="Need test log")
+            append_audit_event(path, first)
+            append_audit_event(path, second)
+            state = replay_owner_events(self.decision, path)
+            self.assertEqual(state["decision_state"], "evidence_requested")
+            self.assertEqual(state["last_event_id"], "EV-2")
+
+    def test_replay_rejects_duplicate_event_ids_in_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.jsonl"
+            event = self.event("defer", new_response_due_at="2026-12-02T08:00:00Z")
+            append_audit_event(path, event)
+            append_audit_event(path, event)
+            with self.assertRaisesRegex(ValueError, "Duplicate event_id"):
+                replay_owner_events(self.decision, path)
 
     def test_audit_writer_appends_without_replacing_prior_events(self):
         with tempfile.TemporaryDirectory() as directory:
