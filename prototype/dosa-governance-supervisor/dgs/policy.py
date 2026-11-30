@@ -75,7 +75,7 @@ def evaluate(request: dict[str, Any], *, now: datetime | None = None) -> dict[st
         reasons.append("action_constitutionally_forbidden_for_agents")
     elif action not in ALLOWED_ACTIONS:
         reasons.append("unknown_action")
-    elif role not in ALLOWED_ACTIONS[action]:
+    elif not isinstance(role, str) or role not in ALLOWED_ACTIONS[action]:
         reasons.append("role_not_authorized_for_action")
 
     if not isinstance(task.get("task_id"), str) or not task.get("task_id"):
@@ -115,9 +115,9 @@ class EmergencyHold:
         self.reason: str | None = None
 
     def stop(self, *, hold_id: str, reason: str, actor_role: str) -> dict[str, Any]:
-        if actor_role not in {"supervisor", "policy_engine", "human_owner"}:
+        if not isinstance(actor_role, str) or actor_role not in {"supervisor", "policy_engine", "human_owner"}:
             return {"decision": "DENY", "reason": "actor_cannot_request_hold"}
-        if not hold_id or not reason:
+        if not isinstance(hold_id, str) or not hold_id.strip() or not isinstance(reason, str) or not reason.strip():
             return {"decision": "HOLD", "reason": "hold_metadata_missing"}
         self.active, self.hold_id, self.reason = True, hold_id, reason
         return {"decision": "HOLD", "hold_id": hold_id, "reason": reason}
