@@ -24,6 +24,19 @@ jobs:
       - name: Run unit and recovery tests
         working-directory: prototype/dosa-decision-registry
         run: python -m unittest discover -s tests -v
+      - name: Import live GSC v0.2 artifact (retained for 30 days)
+        if: github.event_name == 'pull_request'
+        working-directory: prototype/dosa-decision-registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/FreeFarOrg/MSEI-Pilot/actions/artifacts/15391641313/zip -o /tmp/gsc-v02.zip; then
+            python -c "from registry import import_gsc_artifact_zip; r=import_gsc_artifact_zip('/tmp/gsc-v02.zip','FreeFarOrg/MSEI-Pilot','sha256:7b9f72b61ed68244e505725aa837f0147d41a03e5f9fb734837cccc1e85902d4'); print({'snapshot_id':r['snapshot_id'],'gsc_events':len(r['change_events']['events']),'ledger':r['ledger_verification']})"
+          else
+            echo "Pinned GSC artifact has expired or is unavailable; synthetic adapter tests remain active."
+          fi
       - name: Static security checks
         working-directory: prototype/dosa-decision-registry
         run: |
