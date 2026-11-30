@@ -251,6 +251,20 @@ def main() -> None:
         )
         if args.owner_events:
             state = replay_owner_events(state, args.owner_events)
+            event_path = Path(args.owner_events)
+            if event_path.exists():
+                for line_number, raw in enumerate(event_path.read_text(encoding="utf-8").splitlines(), start=1):
+                    if not raw.strip():
+                        continue
+                    owner_event = json.loads(raw)
+                    report["audit_events"].append({
+                        "event_id": owner_event["event_id"],
+                        "event_type": f"owner_{owner_event['action']}",
+                        "subject_id": owner_event["decision_id"],
+                        "occurred_at": owner_event["occurred_at"],
+                        "actor": owner_event["actor"],
+                        "source_event_line": line_number,
+                    })
         card.update({
             "decision_state": state["decision_state"],
             "owner_response": state["owner_response"],
