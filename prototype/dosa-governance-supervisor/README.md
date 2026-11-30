@@ -21,7 +21,7 @@ It does **not** connect to GitHub, n8n, production systems, credentials, or live
 From the repository root:
 
 ```bash
-python -m unittest discover -s prototype/dosa-governance-supervisor/tests -v
+PYTHONPATH=prototype/dosa-governance-supervisor python -m unittest discover -s prototype/dosa-governance-supervisor/tests -v
 ```
 
 Generate a sample policy decision:
