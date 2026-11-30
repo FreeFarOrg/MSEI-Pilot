@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 STATES = {
-    "pending_owner", "deferred", "evidence_requested",
+    "pending_owner", "deferred", "evidence_requested", "revision_requested",
     "approved", "rejected", "expired", "escalated", "acknowledged",
 }
 TERMINAL = {"approved", "rejected", "expired", "acknowledged"}
@@ -16,6 +16,7 @@ OWNER_ACTIONS = {
     "reject": "rejected",
     "defer": "deferred",
     "request_evidence": "evidence_requested",
+    "request_revision": "revision_requested",
     "escalate": "escalated",
     "acknowledge": "acknowledged",
 }
@@ -77,7 +78,7 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
             result["owner_response"] = None
             result["last_event_id"] = f"SYS-EXPIRE-{decision['decision_id']}-{decision['expires_at']}"
             result["last_event_at"] = event["occurred_at"]
-            result["applied_event_ids"] = list(decision.get("applied_event_ids", [])) + [result["last_event_id"]]
+            result["applied_event_ids"] = list(decision.get("applied_event_ids", [])) + [result["last_event_id"], event["event_id"]]
             result["execution_authorized"] = False
             return result
         if event["action"] != "expire":
@@ -100,8 +101,8 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
             if not occurred < _time(new_due) <= _time(decision["expires_at"]):
                 raise ValueError("Deferred deadline must be after the event and no later than expiry.")
             result["response_due_at"] = new_due
-        if action == "request_evidence" and not event.get("reason"):
-            raise ValueError("request_evidence requires a reason.")
+        if action in {"request_evidence", "request_revision"} and not event.get("reason"):
+            raise ValueError(f"{action} requires a reason.")
         if action == "reject" and not event.get("reason"):
             raise ValueError("reject requires a reason.")
         result["decision_state"] = OWNER_ACTIONS[action]
@@ -132,6 +133,16 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
         "No execution authority is granted by this state machine."
     )
     return result
+
+
+def deadline_status(decision: dict[str, Any], now: str) -> dict[str, bool]:
+    """Report overdue/expiry conditions without silently changing the decision state."""
+    current = _time(now)
+    return {
+        "response_overdue": current > _time(decision["response_due_at"]),
+        "expiry_due": current >= _time(decision["expires_at"]),
+        "still_pending": decision["decision_state"] not in TERMINAL,
+    }
 
 
 def append_audit_event(path: str | Path, event: dict[str, Any]) -> None:
