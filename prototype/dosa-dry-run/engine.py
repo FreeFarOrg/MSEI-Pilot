@@ -32,6 +32,11 @@ def evidence_index(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 def assess(data: dict[str, Any]) -> dict[str, Any]:
     """Generate an evidence-linked report; never performs external actions."""
     evidence = data.get("evidence", [])
+    evidence_ids = [item.get("evidence_id") for item in evidence]
+    if any(not item_id for item_id in evidence_ids):
+        raise ValueError("Every evidence record must have a non-empty evidence_id.")
+    if len(evidence_ids) != len(set(evidence_ids)):
+        raise ValueError("Duplicate evidence_id values are not permitted.")
     ev = evidence_index(evidence)
     quality = data.get("data_quality", {})
     stale = list(quality.get("stale_sources", []))
@@ -55,10 +60,18 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
     def add_risk(risk_id: str, severity: str, title: str, detail: str,
                  evidence_ids: list[str]) -> None:
         valid_ids = [eid for eid in evidence_ids if eid in ev]
+        integrity_values = {ev[eid].get("integrity", "unverified_claim") for eid in valid_ids}
+        independently_supported = bool(valid_ids) and integrity_values.issubset(
+            {"source_observed", "test_observed", "human_confirmed"}
+        )
         risks.append({
             "risk_id": risk_id, "severity": severity, "title": title,
             "detail": detail, "evidence_ids": valid_ids,
-            "confidence": "high" if valid_ids else "low",
+            "confidence": "medium" if independently_supported else "low",
+            "confidence_basis": (
+                "evidence_integrity" if independently_supported
+                else "evidence_present_but_not_independently_verified"
+            ),
         })
 
     for task in data.get("tasks", []):
@@ -89,7 +102,10 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             add_risk(f"RSK-{tid}-CI", "high", "Automated check failed",
                      f"Task {tid} has a failing CI check.",
                      [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_ci"])
-        if task.get("builder_claimed_complete") and not task.get("verified_complete"):
+        if task.get("verified_complete") and task.get("ci_status") == "success" and not task.get("reviewer_disagreement"):
+            promote("completed_verified", 1)
+            reasons.append("Completion, CI, and independent review checks are marked verified.")
+        elif task.get("builder_claimed_complete") and not task.get("verified_complete"):
             promote("completed_unverified", 2)
             reasons.append("Builder claims completion, but acceptance evidence is absent or incomplete.")
             add_risk(f"RSK-{tid}-UNVERIFIED", "high", "Completion is unverified",
@@ -133,7 +149,10 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             "owner_response": None,
         })
         audit.append({
-            "event_id": str(uuid.uuid5(uuid.NAMESPACE_URL, decision_id)),
+            "event_id": str(uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                f"{decision_id}:{data['generated_at']}:decision_card_created"
+            )),
             "event_type": "decision_card_created",
             "subject_id": decision_id,
             "new_state": "pending_owner",
