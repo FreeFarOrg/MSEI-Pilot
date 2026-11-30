@@ -145,7 +145,7 @@ class PolicyTests(unittest.TestCase):
             row = registry_row()
             row["action"] = ["approve"]
             row["record_hash"] = _record_hash(row)
-            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "unsupported_action"):
                 verify_registry(path)
 
