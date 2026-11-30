@@ -97,6 +97,38 @@ class PolicyTests(unittest.TestCase):
                          policy_version="0.1.0", evidence=[],
                          items=[{"class": "agent_claim", "statement": "done", "evidence_refs": ["E-missing"]}])
 
+    def test_registry_empty_is_not_an_allow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.jsonl"
+            path.write_text("", encoding="utf-8")
+            result = verify_registry(path)
+            self.assertTrue(result["valid"])
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertEqual(result["reason"], "registry_empty_no_decisions_to_verify")
+
+    def test_registry_rejects_unhashable_event_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.jsonl"
+            row = {"registry_version": "0.2.0", "sequence": 1, "event_id": ["bad"],
+                   "previous_hash": GENESIS_HASH, "action": "acknowledge"}
+            row["record_hash"] = _record_hash(row)
+            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing_or_invalid_event_id"):
+                verify_registry(path)
+
+    def test_registry_rejects_duplicate_json_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.jsonl"
+            path.write_text('{"sequence":1,"sequence":1}\\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid_or_ambiguous_json_line"):
+                verify_registry(path)
+
+    def test_report_rejects_malformed_evidence_id(self):
+        with self.assertRaisesRegex(ValueError, "evidence_id_invalid"):
+            build_report(report_id="R-3", generated_at="2026-11-30T12:00:00Z",
+                         policy_version="0.1.0", evidence=[{"evidence_id": []}],
+                         items=[])
+
     def test_registry_tamper_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
