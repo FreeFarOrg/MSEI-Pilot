@@ -1,0 +1,110 @@
+"""Deterministic, fail-closed policy checks for DGS MVP.
+
+This module is deliberately side-effect free. It never executes the requested action.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+POLICY_VERSION = "0.1.0"
+KNOWN_AGENTS = {
+    "dgs-local": {"supervisor"},
+    "auditor-local": {"independent_auditor"},
+    "builder-local": {"execution_agent"},
+}
+ALLOWED_ACTIONS = {
+    "registry.read": {"supervisor", "independent_auditor"},
+    "evidence.read": {"supervisor", "independent_auditor", "execution_agent"},
+    "report.create": {"supervisor"},
+    "audit.request": {"supervisor"},
+}
+ALWAYS_FORBIDDEN = {
+    "github.write", "github.merge", "github.settings.write",
+    "registry.append", "registry.delete", "policy.write",
+    "credential.issue", "credential.revoke", "deploy",
+}
+
+
+def _parse_utc(value: str) -> datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError("timestamp_missing")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timestamp_timezone_missing")
+    return parsed.astimezone(timezone.utc)
+
+
+def evaluate(request: dict[str, Any], *, now: datetime | None = None) -> dict[str, Any]:
+    """Evaluate a proposed action; return a decision and reason codes only."""
+    reasons: list[str] = []
+    action = request.get("action")
+    agent = request.get("agent") or {}
+    task = request.get("task") or {}
+    refs = request.get("evidence_refs")
+    policy_version = request.get("policy_version")
+
+    if policy_version != POLICY_VERSION:
+        return {"decision": "HOLD", "reason_codes": ["unknown_policy_version"],
+                "policy_version": POLICY_VERSION, "action": action}
+
+    agent_id, role = agent.get("agent_id"), agent.get("role")
+    if agent_id not in KNOWN_AGENTS or role not in KNOWN_AGENTS.get(agent_id, set()):
+        reasons.append("unknown_or_mismatched_agent_identity")
+    if agent.get("active") is not True:
+        reasons.append("agent_inactive")
+    if not isinstance(agent.get("tools"), list) or action not in agent.get("tools", []):
+        reasons.append("tool_not_allowlisted")
+
+    if action in ALWAYS_FORBIDDEN:
+        reasons.append("action_constitutionally_forbidden_for_agents")
+    elif action not in ALLOWED_ACTIONS:
+        reasons.append("unknown_action")
+    elif role not in ALLOWED_ACTIONS[action]:
+        reasons.append("role_not_authorized_for_action")
+
+    if not isinstance(task.get("task_id"), str) or not task.get("task_id"):
+        reasons.append("task_id_missing")
+    try:
+        expiry = _parse_utc(task.get("expires_at"))
+        current = now or datetime.now(timezone.utc)
+        if current.tzinfo is None:
+            reasons.append("evaluation_clock_timezone_missing")
+        elif expiry <= current.astimezone(timezone.utc):
+            reasons.append("task_authorization_expired")
+    except (ValueError, TypeError):
+        reasons.append("task_expiry_invalid")
+
+    if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
+        reasons.append("evidence_provenance_missing")
+
+    decision = "DENY" if any(code in reasons for code in (
+        "action_constitutionally_forbidden_for_agents", "unknown_action",
+        "role_not_authorized_for_action", "unknown_or_mismatched_agent_identity",
+        "agent_inactive", "tool_not_allowlisted")) else ("HOLD" if reasons else "ALLOW")
+    return {"decision": decision, "reason_codes": reasons or ["all_checks_passed"],
+            "policy_version": POLICY_VERSION, "action": action,
+            "agent_id": agent_id, "task_id": task.get("task_id")}
+
+
+class EmergencyHold:
+    """In-memory hold model. Not an authentication or distributed lock service."""
+
+    def __init__(self) -> None:
+        self.active = False
+        self.hold_id: str | None = None
+        self.reason: str | None = None
+
+    def stop(self, *, hold_id: str, reason: str, actor_role: str) -> dict[str, Any]:
+        if actor_role not in {"supervisor", "policy_engine", "human_owner"}:
+            return {"decision": "DENY", "reason": "actor_cannot_request_hold"}
+        if not hold_id or not reason:
+            return {"decision": "HOLD", "reason": "hold_metadata_missing"}
+        self.active, self.hold_id, self.reason = True, hold_id, reason
+        return {"decision": "HOLD", "hold_id": hold_id, "reason": reason}
+
+    def resume(self, *, actor_role: str, decision_ref: str) -> dict[str, Any]:
+        if actor_role != "human_owner" or not decision_ref.strip():
+            return {"decision": "DENY", "reason": "human_owner_decision_required"}
+        self.active, self.hold_id, self.reason = False, None, None
+        return {"decision": "ALLOW", "decision_ref": decision_ref}
