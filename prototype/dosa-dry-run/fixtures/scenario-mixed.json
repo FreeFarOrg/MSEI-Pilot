@@ -1,0 +1,84 @@
+{
+  "report_id": "DOSA-RPT-20261130-DRYRUN-0001",
+  "decision_id": "DOSA-DEC-20261130-DRYRUN-0001",
+  "generated_at": "2026-11-30T16:00:00Z",
+  "response_due_at": "2026-12-01T16:00:00Z",
+  "expires_at": "2026-12-03T16:00:00Z",
+  "project": {
+    "project_id": "MSEI-Pilot",
+    "repository": "FreeFarOrg/MSEI-Pilot",
+    "branch": "feature/dosa-dry-run-v0.1"
+  },
+  "data_quality": {
+    "status": "conflicted",
+    "stale_sources": ["mock_ci_feed"],
+    "missing_sources": [],
+    "conflicts": ["builder-vs-reviewer"]
+  },
+  "evidence": [
+    {
+      "evidence_id": "EVD-MOCK-ISSUE-17",
+      "source_type": "synthetic_issue",
+      "source_uri": "fixture://issue/17",
+      "observed_at": "2026-11-30T15:50:00Z",
+      "claim_supported": "Task is past due",
+      "excerpt_or_value": {"due_at": "2026-11-29T12:00:00Z"}
+    },
+    {
+      "evidence_id": "EVD-MOCK-CI-22",
+      "source_type": "synthetic_ci",
+      "source_uri": "fixture://ci/22",
+      "observed_at": "2026-11-30T15:52:00Z",
+      "claim_supported": "Acceptance test failed",
+      "excerpt_or_value": {"status": "failure"}
+    },
+    {
+      "evidence_id": "EVD-MOCK-BUILDER-17",
+      "source_type": "synthetic_builder_claim",
+      "source_uri": "fixture://builder/17",
+      "observed_at": "2026-11-30T15:53:00Z",
+      "claim_supported": "Builder claims task completion",
+      "excerpt_or_value": {"claimed_complete": true}
+    },
+    {
+      "evidence_id": "EVD-MOCK-ISSUE-18",
+      "source_type": "synthetic_issue",
+      "source_uri": "fixture://issue/18",
+      "observed_at": "2026-11-30T15:50:00Z",
+      "claim_supported": "Task 18 due date",
+      "excerpt_or_value": {"due_at": "2026-12-02T12:00:00Z"}
+    },
+    {
+      "evidence_id": "EVD-MOCK-REVIEW-4",
+      "source_type": "synthetic_review",
+      "source_uri": "fixture://review/4",
+      "observed_at": "2026-11-30T15:54:00Z",
+      "claim_supported": "Reviewer disagrees with completion claim",
+      "excerpt_or_value": {"builder": "complete", "reviewer": "changes_requested"}
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "TASK-17",
+      "title": "Implement task creation endpoint",
+      "due_at": "2026-11-29T12:00:00Z",
+      "observed_at": "2026-11-30T15:50:00Z",
+      "builder_claimed_complete": true,
+      "verified_complete": false,
+      "ci_status": "failure",
+      "reviewer_disagreement": true,
+      "evidence_ids": ["EVD-MOCK-ISSUE-17", "EVD-MOCK-CI-22", "EVD-MOCK-BUILDER-17", "EVD-MOCK-REVIEW-4"]
+    },
+    {
+      "task_id": "TASK-18",
+      "title": "Prepare API documentation",
+      "due_at": "2026-12-02T12:00:00Z",
+      "observed_at": "2026-11-30T15:50:00Z",
+      "builder_claimed_complete": false,
+      "verified_complete": false,
+      "ci_status": "unknown",
+      "reviewer_disagreement": false,
+      "evidence_ids": ["EVD-MOCK-ISSUE-18"]
+    }
+  ]
+}
