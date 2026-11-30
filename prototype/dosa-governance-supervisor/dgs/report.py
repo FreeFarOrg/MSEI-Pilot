@@ -39,7 +39,7 @@ def build_report(*, report_id: str, generated_at: str, evidence: list[dict[str, 
 
     normalized = []
     for item in items:
-        if not isinstance(item, dict) or item.get("class") not in ALLOWED_CLASSES:
+        if not isinstance(item, dict) or not isinstance(item.get("class"), str) or item.get("class") not in ALLOWED_CLASSES:
             raise ValueError("report_item_class_invalid")
         statement = item.get("statement")
         if not isinstance(statement, str) or not statement.strip():
