@@ -93,7 +93,9 @@ class DosaDryRunTests(unittest.TestCase):
         self.assertNotEqual(report["work_items"][0]["status"], "completed_verified")
         self.data["evidence"].append({
             "evidence_id": "EVD-VERIFIER-18",
-            "source_type": "synthetic_verification",
+            "source_type": "verifier_test_result",
+            "test_run_id": "TEST-RUN-18",
+            "retrieved_at": "2026-11-30T16:30:00Z",
             "integrity": "test_observed",
             "source_uri": "fixture://verifier/18",
             "observed_at": "2026-11-30T16:30:00Z",
