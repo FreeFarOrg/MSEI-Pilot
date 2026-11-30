@@ -40,6 +40,26 @@ class DosaDryRunTests(unittest.TestCase):
         result = next(x for x in report["work_items"] if x["work_item_id"] == "TASK-17")
         self.assertEqual(result["status"], "blocked")
 
+    def test_risks_only_reference_relevant_evidence_types(self):
+        report = assess(self.data)
+        by_id = {e["evidence_id"]: e for e in report["evidence"]}
+        expected = {
+            "RSK-TASK-17-DELAY": {"synthetic_issue"},
+            "RSK-TASK-17-CI": {"synthetic_ci"},
+            "RSK-TASK-17-UNVERIFIED": {"synthetic_builder_claim"},
+            "RSK-TASK-17-REVIEW": {"synthetic_review"},
+        }
+        for risk in report["risks"]:
+            if risk["risk_id"] in expected:
+                types = {by_id[eid]["source_type"] for eid in risk["evidence_ids"]}
+                self.assertEqual(types, expected[risk["risk_id"]])
+
+    def test_task_evidence_does_not_cross_link_between_tasks(self):
+        report = assess(self.data)
+        task18 = next(x for x in report["work_items"] if x["work_item_id"] == "TASK-18")
+        self.assertEqual(task18["evidence_ids"], ["EVD-MOCK-ISSUE-18"])
+        self.assertNotIn("EVD-MOCK-ISSUE-17", task18["evidence_ids"])
+
     def test_no_external_actions(self):
         report = assess(self.data)
         boundary = report["execution_boundary"]
