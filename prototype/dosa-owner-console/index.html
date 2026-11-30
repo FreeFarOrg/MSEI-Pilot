@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOSA | کنسول تصمیم مالک</title>
+<style>
+:root{font-family:Tahoma,"Segoe UI",sans-serif;color:#182230;background:#f4f6fa;line-height:1.8}
+*{box-sizing:border-box}body{margin:0}.shell{max-width:1180px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:25px;margin:0}.sub{color:#637083;font-size:13px}.pill{border-radius:20px;padding:3px 12px;font-size:12px;background:#e6edf7;color:#25415f}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.metric,.panel,.card{background:#fff;border:1px solid #e1e7ef;border-radius:14px;padding:16px}
+.metric strong{display:block;font-size:26px}.metric span{color:#637083;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,input,textarea,button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:9px;background:white;color:inherit}
+button{cursor:pointer;background:#183b63;color:#fff;border-color:#183b63}button.secondary{background:#fff;color:#183b63}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{margin-bottom:10px;cursor:pointer}.card.selected{outline:2px solid #4779b8}
+.cardtop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sev{font-size:11px;border-radius:20px;padding:2px 9px;background:#eef2f7}.critical{background:#fee2e2;color:#991b1b}.high{background:#ffedd5;color:#9a3412}.medium{background:#fef3c7;color:#854d0e}
+.card h3{font-size:15px;margin:7px 0}.muted{color:#66758a;font-size:12px}
+.detail h2{font-size:17px;margin:0 0 10px}.evidence{background:#f6f8fb;border-radius:9px;padding:10px;font-size:12px;overflow-wrap:anywhere}
+label{display:block;font-size:12px;margin:10px 0 4px}textarea{width:100%;min-height:76px;resize:vertical}
+select,input{width:100%}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notice{font-size:12px;color:#56657a;background:#edf3fa;border-radius:9px;padding:10px;margin:10px 0}
+.events{font-size:12px;max-height:220px;overflow:auto}.event{border-bottom:1px solid #edf0f4;padding:7px 0}
+footer{color:#718096;font-size:11px;margin-top:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.shell{padding:14px}}
+</style></head>
+<body><main class="shell">
+<header><div><h1>کنسول تصمیم مالک DOSA</h1><div class="sub">نمونه آزمایشی محلی · داده‌های ساختگی · بدون اتصال به GitHub</div></div><div><span class="pill">v0.1 · Read-only monitor</span></div></header>
+<section class="grid">
+ <div class="metric"><strong id="m-total">۰</strong><span>کل هشدارها</span></div>
+ <div class="metric"><strong id="m-critical">۰</strong><span>بحرانی و بالا</span></div>
+ <div class="metric"><strong id="m-pending">۰</strong><span>در انتظار مالک</span></div>
+ <div class="metric"><strong id="m-decided">۰</strong><span>دارای پاسخ ثبت‌شده</span></div>
+</section>
+<div class="layout">
+<section class="panel"><div class="toolbar">
+<select id="filter"><option value="all">همه هشدارها</option><option value="pending">در انتظار مالک</option><option value="critical">بحرانی</option><option value="high">بالا</option><option value="decided">پاسخ‌داده‌شده</option></select>
+<button class="secondary" id="export">خروجی رویدادها (JSON)</button>
+</div><div id="cards"></div></section>
+<aside class="panel detail" aria-live="polite">
+<h2>جزئیات و ثبت تصمیم</h2><div id="detail-empty" class="muted">برای مشاهده شواهد و گزینه‌های تصمیم، یک هشدار را انتخاب کنید.</div>
+<div id="detail" hidden>
+ <h3 id="d-title"></h3><div id="d-meta" class="muted"></div><p id="d-summary"></p>
+ <div class="evidence" id="d-evidence"></div>
+ <div class="notice">ثبت تصمیم در این نمونه فقط در حافظه همین صفحه انجام می‌شود. هیچ تغییری در مخزن یا PR اعمال نخواهد شد. تأیید نیز مجوز اجرای فنی ایجاد نمی‌کند.</div>
+ <form id="decision-form">
+  <label for="action">واکنش مالک</label>
+  <select id="action">
+   <option value="acknowledge">ثبت مشاهده</option><option value="request_evidence">درخواست شواهد</option>
+   <option value="request_revision">درخواست اصلاح</option><option value="defer">تعویق تصمیم</option>
+   <option value="escalate">ارجاع به بازبین انسانی</option><option value="approve">تأیید بررسی در محدوده اعلام‌شده</option>
+   <option value="reject">رد با ذکر دلیل</option>
+  </select>
+  <div id="defer-wrap" hidden><label for="new-due">مهلت جدید پاسخ (ISO 8601)</label><input id="new-due" type="datetime-local"></div>
+  <label for="reason">دلیل / دستور تکمیلی</label><textarea id="reason" placeholder="برای درخواست شواهد، اصلاح، رد یا توضیح تصمیم..."></textarea>
+  <button id="submit" type="submit">ثبت پاسخ مالک</button>
+ </form>
+ <div class="notice" id="state-note"></div>
+</div></aside></div>
+<section class="panel" style="margin-top:16px"><h2 style="font-size:16px;margin-top:0">تاریخچه رویدادهای همین نشست</h2><div id="events" class="events">هنوز رویدادی ثبت نشده است.</div></section>
+<footer>محدودیت نمونه: بدون پایگاه داده، احراز هویت، امضای دیجیتال، همگام‌سازی چندکاربره یا ذخیره‌سازی پایدار. برای استفاده واقعی باید API و کنترل دسترسی مستقل اضافه شود.</footer>
+</main>
+<script>
+const alerts=[
+ {alert_id:"DOSA-DEMO-001",rule_id:"DEFAULT_BRANCH_UNPROTECTED",severity:"critical",title:"وضعیت حفاظت شاخه پیش‌فرض نیازمند بررسی است",summary:"Snapshot نمونه، شاخه پیش‌فرض را بدون حفاظت گزارش کرده است. پیش از هر ادغام، وضعیت واقعی Ruleset و Branch Protection باید بررسی شود.",event_id:"EV-DEMO-001",evidence:{source:"GitHub API snapshot (synthetic)",observed_at:"2026-11-30T09:00:00Z",resource_id:"refs/heads/main",before:{protected:true},after:{protected:false}},decision_required:true},
+ {alert_id:"DOSA-DEMO-002",rule_id:"WORKFLOW_FAILED",severity:"high",title:"اجرای گردش‌کار ناموفق",summary:"یک اجرای آزمایشی Actions با نتیجه failure ثبت شده است. علت خطا و اثر آن بر خروجی باید مشخص شود.",event_id:"EV-DEMO-002",evidence:{source:"GitHub Actions (synthetic)",observed_at:"2026-11-30T10:15:00Z",resource_id:"workflow-run/88421",before:{conclusion:"success"},after:{status:"completed",conclusion:"failure"}},decision_required:true},
+ {alert_id:"DOSA-DEMO-003",rule_id:"PR_READY_FOR_REVIEW",severity:"medium",title:"درخواست ادغام آماده بازبینی",summary:"یک PR از حالت Draft خارج شده است. لازم است بازبین مستقل و دامنه بررسی مشخص شوند.",event_id:"EV-DEMO-003",evidence:{source:"GitHub Pull Requests (synthetic)",observed_at:"2026-11-30T11:20:00Z",resource_id:"pull/17",before:{draft:true},after:{draft:false,state:"open"}},decision_required:true}
+];
+const states={};let selected=null;const events=[]; 
+const terminalStates=["acknowledged","approved","rejected","expired"];
+const activeStates=["pending_owner","deferred","evidence_requested","revision_requested","escalated"];
+const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+const labels={pending_owner:"در انتظار مالک",acknowledged:"مشاهده ثبت شد",evidence_requested:"درخواست شواهد",revision_requested:"درخواست اصلاح",deferred:"به تعویق افتاد",escalated:"ارجاع شد",approved:"تأیید بررسی ثبت شد",rejected:"رد شد",expired:"منقضی شد"};
+const severity={critical:"بحرانی",high:"بالا",medium:"متوسط",low:"پایین"};
+alerts.forEach(a=>states[a.alert_id]={decision_id:"DEC-"+a.alert_id,decision_state:"pending_owner",created_at:new Date().toISOString(),response_due_at:new Date(Date.now()+86400000).toISOString(),expires_at:new Date(Date.now()+7*86400000).toISOString(),owner_response:null,execution_authorized:false});
+function render(){
+ const filter=document.getElementById("filter").value;
+ const list=alerts.filter(a=>filter==="all"||(filter==="pending"&&activeStates.includes(states[a.alert_id].decision_state))||(filter==="decided"&&terminalStates.includes(states[a.alert_id].decision_state))||filter===a.severity);
+ document.getElementById("cards").innerHTML=list.map(a=>{const s=states[a.alert_id];return '<article class="card '+(selected===a.alert_id?'selected':'')+'" data-id="'+a.alert_id+'"><div class="cardtop"><span class="sev '+a.severity+'">'+severity[a.severity]+'</span><span class="muted">'+labels[s.decision_state]+(activeStates.includes(s.decision_state)&&Date.now()>new Date(s.response_due_at)?' · مهلت پاسخ گذشته':'')+'</span></div><h3>'+a.title+'</h3><div class="muted">'+a.rule_id+' · '+a.alert_id+'</div></article>'}).join("")||'<p class="muted">موردی در این فیلتر وجود ندارد.</p>';
+ document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>selectAlert(el.dataset.id)));
+ const pending=Object.values(states).filter(s=>activeStates.includes(s.decision_state)).length;
+ document.getElementById("m-total").textContent=fa(alerts.length);
+ document.getElementById("m-critical").textContent=fa(alerts.filter(a=>["critical","high"].includes(a.severity)).length);
+ document.getElementById("m-pending").textContent=fa(pending);
+ document.getElementById("m-decided").textContent=fa(alerts.length-pending);
+ document.getElementById("events").innerHTML=events.length?events.slice().reverse().map(e=>'<div class="event"><b>'+e.action+'</b> · '+e.decision_id+' · '+e.occurred_at+'<br>'+((e.reason||"بدون توضیح").replaceAll("<","&lt;"))+'</div>').join(""):"هنوز رویدادی ثبت نشده است.";
+ if(selected) showDetail(selected);
+}
+function selectAlert(id){selected=id;document.getElementById("detail-empty").hidden=true;document.getElementById("detail").hidden=false;render();}
+function showDetail(id){
+ const a=alerts.find(x=>x.alert_id===id),s=states[id];
+ document.getElementById("d-title").textContent=a.title;
+ document.getElementById("d-meta").textContent=severity[a.severity]+" · "+a.rule_id+" · "+a.alert_id;
+ document.getElementById("d-summary").textContent=a.summary;
+ document.getElementById("d-evidence").textContent=JSON.stringify(a.evidence,null,2);
+ document.getElementById("state-note").textContent="وضعیت: "+labels[s.decision_state]+" | مهلت پاسخ: "+s.response_due_at+" | اختیار اجرای فنی: خیر";
+ const terminal=terminalStates.includes(s.decision_state);
+ document.getElementById("submit").disabled=terminal;
+}
+document.getElementById("action").addEventListener("change",e=>{document.getElementById("defer-wrap").hidden=e.target.value!=="defer"});
+document.getElementById("decision-form").addEventListener("submit",e=>{
+ e.preventDefault();if(!selected)return;
+ const a=alerts.find(x=>x.alert_id===selected),s=states[selected],action=document.getElementById("action").value,reason=document.getElementById("reason").value.trim();
+ if(["reject","request_evidence","request_revision"].includes(action)&&!reason){alert("برای این واکنش درج دلیل الزامی است.");return}
+ if(["acknowledged","approved","rejected","expired"].includes(s.decision_state)){alert("این تصمیم در وضعیت پایانی است.");return}
+ const event={event_id:"OWNER-EVT-"+crypto.randomUUID(),decision_id:s.decision_id,alert_id:selected,actor:"owner",action,occurred_at:new Date().toISOString(),reason:reason||null,selected_option:action,execution_authorized:false};
+ if(action==="defer"){const due=document.getElementById("new-due").value;if(!due){alert("مهلت جدید را وارد کنید.");return}const iso=new Date(due).toISOString();if(new Date(iso)<=new Date()||new Date(iso)>new Date(s.expires_at)){alert("مهلت باید آینده و حداکثر تا زمان انقضا باشد.");return}event.new_response_due_at=iso;s.response_due_at=iso;s.decision_state="deferred"}
+ else s.decision_state=({acknowledge:"acknowledged",request_evidence:"evidence_requested",request_revision:"revision_requested",escalate:"escalated",approve:"approved",reject:"rejected"})[action];
+ s.owner_response={action,occurred_at:event.occurred_at,reason};s.execution_authorized=false;events.push(event);
+ document.getElementById("reason").value="";render();
+});
+document.getElementById("filter").addEventListener("change",render);
+document.getElementById("export").addEventListener("click",()=>{
+ const payload={schema_version:"0.1.0",exported_at:new Date().toISOString(),mode:"local_demo_only",events,decisions:states,execution_authority:"none"};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="dosa-owner-session-export.json";a.click();URL.revokeObjectURL(url);
+});
+render();
+</script></body></html>

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DOSA Owner Decision Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repository",
+    "generated_at",
+    "snapshot_id",
+    "comparison_status",
+    "coverage_warnings",
+    "alert_count",
+    "severity_counts",
+    "owner_attention_required",
+    "alerts",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "snapshot_id": {
+      "type": "string"
+    },
+    "comparison_status": {
+      "enum": [
+        "pass",
+        "warning",
+        "baseline"
+      ]
+    },
+    "coverage_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alert_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "severity_counts": {
+      "type": "object",
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "properties": {
+        "critical": {
+          "type": "integer"
+        },
+        "high": {
+          "type": "integer"
+        },
+        "medium": {
+          "type": "integer"
+        },
+        "low": {
+          "type": "integer"
+        }
+      }
+    },
+    "owner_attention_required": {
+      "type": "boolean"
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "alert_id",
+          "rule_id",
+          "severity",
+          "title",
+          "summary",
+          "event_id",
+          "evidence",
+          "decision_required",
+          "owner_options",
+          "execution_authority"
+        ],
+        "properties": {
+          "alert_id": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "decision_required": {
+            "const": true
+          },
+          "owner_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "execution_authority": {
+            "const": "none"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "no_developer_performance_scoring",
+        "no_automatic_actions",
+        "silence_is_not_consent",
+        "human_owner_retains_decision_authority"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
