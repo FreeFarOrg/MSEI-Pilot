@@ -44,6 +44,9 @@ def initial_decision(decision_id: str, created_at: str, response_due_at: str,
         "allowed_scope": allowed_scope,
         "owner_response": None,
         "last_event_id": None,
+        "last_event_at": created_at,
+        "applied_event_ids": [],
+        "response_overdue": False,
         "no_response_effect": "remain_pending_no_action",
         "execution_authorized": False,
     }
@@ -59,8 +62,10 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
     occurred = _time(event["occurred_at"])
     if occurred < _time(decision["created_at"]):
         raise ValueError("Event cannot occur before decision creation.")
-    if event["event_id"] == decision.get("last_event_id"):
+    if event["event_id"] in decision.get("applied_event_ids", []):
         return dict(decision)
+    if occurred < _time(decision.get("last_event_at", decision["created_at"])):
+        raise ValueError("Event timestamp cannot move backwards.")
     if decision["decision_state"] in TERMINAL:
         raise ValueError(f"Decision is terminal: {decision['decision_state']}.")
 
@@ -71,12 +76,16 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
             result["decision_state"] = "expired"
             result["owner_response"] = None
             result["last_event_id"] = f"SYS-EXPIRE-{decision['decision_id']}-{decision['expires_at']}"
+            result["last_event_at"] = event["occurred_at"]
+            result["applied_event_ids"] = list(decision.get("applied_event_ids", [])) + [result["last_event_id"]]
             result["execution_authorized"] = False
             return result
         if event["action"] != "expire":
             raise ValueError("At expiry, only the system expire event is valid.")
         result["decision_state"] = "expired"
         result["last_event_id"] = event["event_id"]
+        result["last_event_at"] = event["occurred_at"]
+        result["applied_event_ids"] = list(decision.get("applied_event_ids", [])) + [event["event_id"]]
         result["execution_authorized"] = False
         return result
 
@@ -111,6 +120,9 @@ def apply_owner_event(decision: dict[str, Any], event: dict[str, Any]) -> dict[s
     else:
         raise ValueError("Only the owner may decide; system may only expire.")
     result["last_event_id"] = event["event_id"]
+    result["last_event_at"] = event["occurred_at"]
+    result["applied_event_ids"] = list(decision.get("applied_event_ids", [])) + [event["event_id"]]
+    result["response_overdue"] = occurred > _time(result["response_due_at"])
     # Owner approval authorizes only the explicitly bounded scope, never an action.
     result["execution_authorized"] = False
     result["authorization_note"] = (
