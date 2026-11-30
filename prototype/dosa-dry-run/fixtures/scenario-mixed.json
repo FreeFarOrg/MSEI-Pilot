@@ -33,6 +33,22 @@
       "excerpt_or_value": {"status": "failure"}
     },
     {
+      "evidence_id": "EVD-MOCK-BUILDER-17",
+      "source_type": "synthetic_builder_claim",
+      "source_uri": "fixture://builder/17",
+      "observed_at": "2026-11-30T15:53:00Z",
+      "claim_supported": "Builder claims task completion",
+      "excerpt_or_value": {"claimed_complete": true}
+    },
+    {
+      "evidence_id": "EVD-MOCK-ISSUE-18",
+      "source_type": "synthetic_issue",
+      "source_uri": "fixture://issue/18",
+      "observed_at": "2026-11-30T15:50:00Z",
+      "claim_supported": "Task 18 due date",
+      "excerpt_or_value": {"due_at": "2026-12-02T12:00:00Z"}
+    },
+    {
       "evidence_id": "EVD-MOCK-REVIEW-4",
       "source_type": "synthetic_review",
       "source_uri": "fixture://review/4",
@@ -51,7 +67,7 @@
       "verified_complete": false,
       "ci_status": "failure",
       "reviewer_disagreement": true,
-      "evidence_ids": ["EVD-MOCK-ISSUE-17", "EVD-MOCK-CI-22", "EVD-MOCK-REVIEW-4"]
+      "evidence_ids": ["EVD-MOCK-ISSUE-17", "EVD-MOCK-CI-22", "EVD-MOCK-BUILDER-17", "EVD-MOCK-REVIEW-4"]
     },
     {
       "task_id": "TASK-18",
@@ -62,7 +78,7 @@
       "verified_complete": false,
       "ci_status": "unknown",
       "reviewer_disagreement": false,
-      "evidence_ids": ["EVD-MOCK-ISSUE-17"]
+      "evidence_ids": ["EVD-MOCK-ISSUE-18"]
     }
   ]
 }
