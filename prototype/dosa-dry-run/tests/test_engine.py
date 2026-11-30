@@ -90,6 +90,18 @@ class DosaDryRunTests(unittest.TestCase):
         task["verified_complete"] = True
         task["ci_status"] = "success"
         report = assess(self.data)
+        self.assertNotEqual(report["work_items"][0]["status"], "completed_verified")
+        self.data["evidence"].append({
+            "evidence_id": "EVD-VERIFIER-18",
+            "source_type": "synthetic_verification",
+            "integrity": "test_observed",
+            "source_uri": "fixture://verifier/18",
+            "observed_at": "2026-11-30T16:30:00Z",
+            "claim_supported": "Acceptance checks passed",
+            "excerpt_or_value": {"acceptance": "passed"}
+        })
+        task["verification_evidence_ids"] = ["EVD-VERIFIER-18"]
+        report = assess(self.data)
         self.assertEqual(report["work_items"][0]["status"], "completed_verified")
         task["reviewer_disagreement"] = True
         report = assess(self.data)
