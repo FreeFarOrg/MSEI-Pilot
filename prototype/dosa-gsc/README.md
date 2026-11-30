@@ -27,3 +27,7 @@ This is tamper-evident chaining, not a digital signature or immutable storage. A
 ## Continuity and limitations
 The workflow finds the latest successful v0.2 artifact on the same branch. If none is available, it emits a baseline report. Artifacts are retained for 30 days. Branches, PRs and issues are paginated; workflow runs are capped at 100 and commits at 20. Deletions from capped collections are not emitted.
 The workflow is event-driven by push/PR/manual dispatch; scheduled polling is not enabled.
+
+
+## v0.2 implementation checkpoint
+The first v0.2 live workflow run completed successfully after correcting JSON newline serialization. It created a baseline snapshot, empty event ledger, change-events report and owner report, and passed the v0.2 unit tests and all three JSON Schema validations. The next run on this branch is required to exercise retrieval of the prior artifact and append continuity; do not treat cross-run continuity as validated until that run passes.
