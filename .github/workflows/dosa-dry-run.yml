@@ -1,0 +1,33 @@
+name: DOSA Dry-Run Tests
+
+on:
+  pull_request:
+    paths:
+      - "prototype/dosa-dry-run/**"
+      - ".github/workflows/dosa-dry-run.yml"
+  push:
+    branches:
+      - "feature/dosa-dry-run-v0.1"
+    paths:
+      - "prototype/dosa-dry-run/**"
+      - ".github/workflows/dosa-dry-run.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        working-directory: prototype/dosa-dry-run
+        run: python -m unittest discover -s tests -v
+      - name: Generate sample report
+        working-directory: prototype/dosa-dry-run
+        run: python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl
