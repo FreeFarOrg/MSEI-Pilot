@@ -1,0 +1,225 @@
+{
+  "glossary_version": "0.2.0",
+  "project": "MSEI",
+  "sort_methods": [
+    "acronym",
+    "english_term",
+    "persian_term",
+    "category",
+    "workflow_stage"
+  ],
+  "entries": [
+    {
+      "id": "MSEI",
+      "term_en": "Multi-System Engineering Interface",
+      "acronym": "MSEI",
+      "term_fa": "محیط مهندسی چندسامانه‌ای",
+      "definition_fa": "چارچوب هماهنگ‌سازی، ارزیابی و ممیزی عامل‌ها، مدل‌ها و ابزارهای هوش مصنوعی.",
+      "category": "platform",
+      "workflow_stage": "governance",
+      "aliases": [
+        "محیط چندعاملی"
+      ]
+    },
+    {
+      "id": "DOSA",
+      "term_en": "Development Operations Supervisor Agent",
+      "acronym": "DOSA",
+      "term_fa": "عامل ناظر عملیات توسعه",
+      "definition_fa": "عامل ناظر بر روند توسعه که شواهد، ریسک‌ها و درخواست‌های تصمیم را برای مالک گزارش می‌کند؛ خودبه‌خود مجری تصمیم نیست.",
+      "category": "agent",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "ناظر عملیات توسعه"
+      ]
+    },
+    {
+      "id": "AI",
+      "term_en": "Artificial Intelligence",
+      "acronym": "AI",
+      "term_fa": "هوش مصنوعی",
+      "definition_fa": "سامانه‌هایی که وظایفی مانند تحلیل، استنتاج، تولید محتوا یا تصمیم‌یار را انجام می‌دهند.",
+      "category": "technology",
+      "workflow_stage": "general",
+      "aliases": [
+        "هوش مصنوعی"
+      ]
+    },
+    {
+      "id": "CI",
+      "term_en": "Continuous Integration",
+      "acronym": "CI",
+      "term_fa": "یکپارچه‌سازی مداوم",
+      "definition_fa": "اجرای خودکار آزمون‌ها و بررسی‌ها هنگام تغییر کد.",
+      "category": "engineering",
+      "workflow_stage": "verification",
+      "aliases": [
+        "آزمون پیوسته"
+      ]
+    },
+    {
+      "id": "CI-CD",
+      "term_en": "Continuous Integration and Continuous Delivery",
+      "acronym": "CI/CD",
+      "term_fa": "یکپارچه‌سازی و تحویل مداوم",
+      "definition_fa": "زنجیره خودکار ساخت، آزمون و آماده‌سازی انتشار نرم‌افزار؛ استقرار خودکار در MSEI نیازمند مجوز جداگانه است.",
+      "category": "engineering",
+      "workflow_stage": "delivery",
+      "aliases": []
+    },
+    {
+      "id": "PR",
+      "term_en": "Pull Request",
+      "acronym": "PR",
+      "term_fa": "درخواست ادغام تغییرات",
+      "definition_fa": "درخواست بررسی و ادغام مجموعه‌ای از تغییرات یک شاخه در شاخه مقصد.",
+      "category": "github",
+      "workflow_stage": "review",
+      "aliases": [
+        "درخواست ادغام"
+      ]
+    },
+    {
+      "id": "API",
+      "term_en": "Application Programming Interface",
+      "acronym": "API",
+      "term_fa": "رابط برنامه‌نویسی کاربردی",
+      "definition_fa": "قرارداد مشخص برای تبادل درخواست و پاسخ میان نرم‌افزارها.",
+      "category": "engineering",
+      "workflow_stage": "integration",
+      "aliases": []
+    },
+    {
+      "id": "JSON",
+      "term_en": "JavaScript Object Notation",
+      "acronym": "JSON",
+      "term_fa": "قالب نمایش داده JSON",
+      "definition_fa": "قالب متنی ساختاریافته برای تبادل داده و تعریف قراردادهای داده.",
+      "category": "data",
+      "workflow_stage": "integration",
+      "aliases": []
+    },
+    {
+      "id": "JSONL",
+      "term_en": "JSON Lines",
+      "acronym": "JSONL",
+      "term_fa": "قالب خطی JSON",
+      "definition_fa": "قالبی که در آن هر خط یک شیء JSON مستقل است؛ برای ثبت رویدادها مناسب است اما به‌تنهایی ضد‌دستکاری نیست.",
+      "category": "data",
+      "workflow_stage": "audit",
+      "aliases": [
+        "NDJSON"
+      ]
+    },
+    {
+      "id": "RBAC",
+      "term_en": "Role-Based Access Control",
+      "acronym": "RBAC",
+      "term_fa": "کنترل دسترسی مبتنی بر نقش",
+      "definition_fa": "مدل اعطای مجوز بر اساس نقش و مسئولیت کاربر یا عامل.",
+      "category": "security",
+      "workflow_stage": "governance",
+      "aliases": []
+    },
+    {
+      "id": "Decision-Card",
+      "term_en": "Decision Card",
+      "acronym": "",
+      "term_fa": "کارت تصمیم",
+      "definition_fa": "درخواست ساختاریافته تصمیم شامل شناسه، موضوع، گزینه‌ها، شواهد، مهلت و اثر مجاز پاسخ.",
+      "category": "governance",
+      "workflow_stage": "owner_decision",
+      "aliases": [
+        "کارت تصمیم مالک"
+      ]
+    },
+    {
+      "id": "Audit-Trail",
+      "term_en": "Audit Trail",
+      "acronym": "",
+      "term_fa": "ردپای ممیزی",
+      "definition_fa": "تاریخچه قابل پیگیری رویدادها، شواهد، تغییر وضعیت‌ها و پاسخ‌های مالک.",
+      "category": "governance",
+      "workflow_stage": "audit",
+      "aliases": [
+        "سابقه ممیزی"
+      ]
+    },
+    {
+      "id": "Evidence-Firewall",
+      "term_en": "Evidence Firewall",
+      "acronym": "",
+      "term_fa": "دیوار آتش شواهد",
+      "definition_fa": "لایه‌ای که کیفیت، منشأ، تازگی و ارتباط شواهد را پیش از تبدیل ادعا به گزارش معتبر کنترل می‌کند.",
+      "category": "trust",
+      "workflow_stage": "verification",
+      "aliases": [
+        "دروازه اعتبار شواهد"
+      ]
+    },
+    {
+      "id": "Owner-State-Machine",
+      "term_en": "Owner Decision State Machine",
+      "acronym": "",
+      "term_fa": "ماشین حالت تصمیم مالک",
+      "definition_fa": "قواعد مجاز انتقال تصمیم میان انتظار، تعویق، درخواست شواهد، تأیید، رد، ارجاع و انقضا.",
+      "category": "governance",
+      "workflow_stage": "owner_decision",
+      "aliases": []
+    },
+    {
+      "id": "Builder-Agent",
+      "term_en": "Builder Agent",
+      "acronym": "",
+      "term_fa": "عامل سازنده",
+      "definition_fa": "عاملی که پیاده‌سازی یا تولید خروجی را انجام می‌دهد، اما اختیار تأیید مستقل کار خود را ندارد.",
+      "category": "agent",
+      "workflow_stage": "build",
+      "aliases": [
+        "Builder"
+      ]
+    },
+    {
+      "id": "Independent-Reviewer",
+      "term_en": "Independent Reviewer",
+      "acronym": "",
+      "term_fa": "بازبین مستقل",
+      "definition_fa": "عاملی جدا از سازنده که خروجی را نقادانه بررسی می‌کند و تعارض منافع اجرایی ندارد.",
+      "category": "agent",
+      "workflow_stage": "review",
+      "aliases": []
+    },
+    {
+      "id": "Verifier-Agent",
+      "term_en": "Verifier Agent",
+      "acronym": "",
+      "term_fa": "عامل راستی‌آزما",
+      "definition_fa": "عاملی که ادعاهای تکمیل را با آزمون‌ها و شواهد مستقل می‌سنجد.",
+      "category": "agent",
+      "workflow_stage": "verification",
+      "aliases": []
+    },
+    {
+      "id": "Dry-Run",
+      "term_en": "Dry Run",
+      "acronym": "",
+      "term_fa": "اجرای آزمایشی بدون اثر بیرونی",
+      "definition_fa": "اجرای منطق روی داده آزمایشی بدون تغییر مخزن، انتشار، ادغام یا اقدام خارجی.",
+      "category": "safety",
+      "workflow_stage": "testing",
+      "aliases": [
+        "حالت آزمایشی"
+      ]
+    },
+    {
+      "id": "Event-Sourcing",
+      "term_en": "Event Sourcing",
+      "acronym": "",
+      "term_fa": "ثبت رویدادمحور",
+      "definition_fa": "روش نگهداری تاریخچه تغییرات به شکل رویدادهای متوالی؛ بازسازی وضعیت از رویدادها ممکن است.",
+      "category": "architecture",
+      "workflow_stage": "audit",
+      "aliases": []
+    }
+  ]
+}
