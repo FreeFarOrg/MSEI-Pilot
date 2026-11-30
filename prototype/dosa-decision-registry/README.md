@@ -1,4 +1,4 @@
-# DOSA Decision Registry v0.1
+# DOSA Decision Registry v0.2
 
 Independent, append-oriented record of owner decisions and their provenance. It is not part of the Owner Console lifecycle and must survive console replacement.
 
@@ -12,7 +12,7 @@ Independent, append-oriented record of owner decisions and their provenance. It 
 ## Persistence model
 The canonical event stream is `data/events.jsonl`. A record is appended as a new line; existing records must never be edited or deleted by the application. Each append validates the full existing chain before writing. Git commit history provides version history, but repository administrators can still rewrite history.
 
-**Public-repository warning:** this repository is public. Do not write confidential reasons, personal data, private security findings, access tokens, or employer information into the registry. This pilot stores no live owner decisions.
+**Public-repository warning:** this repository is public. Do not write confidential reasons, personal data, private security findings, access tokens, or employer information into the registry. The DGS PR branch contains one non-sensitive Human Owner ratification event for Constitution `MSEI-DOSA-GOV-001 v0.1.0`; it is not a production business decision.
 
 ## GSC artifact contract
 The read-only adapter expects an extracted Actions artifact directory containing:
@@ -31,3 +31,8 @@ python -m unittest discover -s prototype/dosa-decision-registry/tests -v
 
 ## Current non-goals
 No web server, owner authentication, digital signature, multi-user concurrency, notifications, automated decision-making, GitHub write integration, or claim of WORM storage. Those require separate security design and approval.
+
+
+## v0.2 compatibility
+
+The v0.2 event schema is defined in `schemas/decision-event.schema.json`. The API retains `read_registry` and `load_gsc_artifact_bundle` entry points for compatibility with callers using earlier names. JSONL persistence uses one physical line per event and verifies the hash chain before append.
