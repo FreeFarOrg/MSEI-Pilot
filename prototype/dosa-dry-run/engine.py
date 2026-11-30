@@ -150,10 +150,10 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             "priority": "critical" if any(r["severity"] == "critical" for r in risks)
                         else "high" if any(r["severity"] == "high" for r in risks) else "medium",
             "options": [
-                "authorize_investigation", "request_evidence", "request_revision",
+                "approve", "request_evidence", "request_revision",
                 "defer", "reject", "escalate", "acknowledge"
             ],
-            "recommended_option": "authorize_investigation",
+            "recommended_option": "approve",
             "scope": {"permitted_effect": "read_only_investigation_only"},
             "evidence_ids": sorted({eid for risk in risks for eid in risk["evidence_ids"]}),
             "response_due_at": data.get("response_due_at"),
