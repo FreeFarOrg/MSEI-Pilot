@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
+import re
 
 ALLOWED_KINDS = {"pull_request", "issue", "commit", "workflow_run"}
 ALLOWED_HOSTS = {"api.github.com", "github.com"}
@@ -22,11 +23,11 @@ def validate_read_only_request(method: str, url: str) -> None:
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
         raise ValueError("Only HTTPS github.com or api.github.com URLs are permitted.")
     if parsed.hostname == "api.github.com":
-        allowed_segments = ("/repos/",)
-        allowed_resources = ("/pulls", "/issues", "/commits", "/actions/runs", "/branches")
-        if not parsed.path.startswith(allowed_segments) or not any(
-            resource in parsed.path for resource in allowed_resources
-        ):
+        allowed_path = re.fullmatch(
+            r"/repos/[^/]+/[^/]+/(?:pulls(?:/\\d+)?|issues(?:/\\d+)?|commits(?:/[0-9a-fA-F]+)?|actions/runs(?:/\\d+)?|branches(?:/[^/]+)?)",
+            parsed.path,
+        )
+        if not allowed_path:
             raise ValueError("GitHub API path is outside the read-only resource allowlist.")
 
 
