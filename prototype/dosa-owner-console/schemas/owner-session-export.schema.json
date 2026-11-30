@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"DOSA Owner Console Session Export",
+  "type":"object",
+  "required":["schema_version","exported_at","mode","events","decisions","execution_authority"],
+  "properties":{
+    "schema_version":{"const":"0.1.0"},
+    "exported_at":{"type":"string","format":"date-time"},
+    "mode":{"const":"local_demo_only"},
+    "events":{"type":"array","items":{"type":"object","required":["event_id","decision_id","alert_id","actor","action","occurred_at","execution_authorized"],"properties":{
+      "event_id":{"type":"string","minLength":1},"decision_id":{"type":"string","minLength":1},"alert_id":{"type":"string","minLength":1},
+      "actor":{"const":"owner"},"action":{"enum":["acknowledge","request_evidence","request_revision","defer","escalate","approve","reject"]},
+      "occurred_at":{"type":"string","format":"date-time"},"reason":{"type":["string","null"]},
+      "selected_option":{"type":"string"},"new_response_due_at":{"type":"string","format":"date-time"},
+      "execution_authorized":{"const":false}
+    },"additionalProperties":false}},
+    "decisions":{"type":"object"},
+    "execution_authority":{"const":"none"}
+  },
+  "additionalProperties":false
+}
