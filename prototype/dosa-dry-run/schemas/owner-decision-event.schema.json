@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://msei.example/schemas/dosa-owner-decision-event-0.2.0.json",
+  "title": "DOSA Owner Decision Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "decision_id", "actor", "action", "occurred_at"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "decision_id": {"type": "string", "minLength": 1},
+    "actor": {"enum": ["owner", "system"]},
+    "action": {"enum": ["approve", "reject", "defer", "request_evidence", "escalate", "acknowledge", "expire"]},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "reason": {"type": "string"},
+    "selected_option": {"type": "string"},
+    "new_response_due_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"actor": {"const": "system"}}},
+      "then": {"properties": {"action": {"const": "expire"}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "defer"}}},
+      "then": {"required": ["new_response_due_at"]}
+    },
+    {
+      "if": {"properties": {"action": {"enum": ["reject", "request_evidence"]}}},
+      "then": {"required": ["reason"], "properties": {"reason": {"minLength": 1}}}
+    }
+  ]
+}
