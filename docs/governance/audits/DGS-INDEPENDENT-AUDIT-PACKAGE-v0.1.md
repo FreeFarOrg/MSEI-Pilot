@@ -3,7 +3,7 @@
 **Package ID:** `DGS-IA-PACK-001`  
 **Repository:** `FreeFarOrg/MSEI-Pilot`  
 **PR:** [#6 — DOSA Governance Supervisor MVP](https://github.com/FreeFarOrg/MSEI-Pilot/pull/6)  
-**Review target head at package preparation:** `1d00fa2b0ffa062834d1d508ed2ffed932912776` (current PR head; documentation-only commits followed the tested runtime/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`).  
+**Code review baseline:** `7e952a902b4491053335388b31abbfcfe13f7de2` (last commit containing runtime/schema changes with successful CI). The PR has subsequent documentation-only commits. The reviewer MUST fetch the live PR head and use that exact SHA for the final audit; do not treat this baseline as a substitute for reviewing the current diff.  
 **PR base:** `feature/dosa-decision-registry-v0.2` at `51aff84438a695fe03dfcf4d52cede26dc8cf2f2`  
 **Constitution:** `MSEI-DOSA-GOV-001 v0.1.0`  
 **Owner ratification event:** `DOSA-CONST-RATIFY-2026-11-30-001`  
@@ -57,7 +57,7 @@ The machine-readable companion manifest is `DGS-IA-EVIDENCE-MANIFEST-v0.1.json`.
 | DGS CI successful run | [46494249639](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249639) |
 | Registry CI/schema successful run | [46494249926](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249926) |
 
-The two successful workflow runs above executed on code/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`. Subsequent commits `7f2cfbca...`, `16469316...`, and `1d00fa2...` added documentation only; the last is the current PR head at package preparation. The auditor must verify the actual changed-file diff and run status for the final head before issuing a verdict.
+The two successful workflow runs above executed on code/schema commit `7e952a902b4491053335388b31abbfcfe13f7de2`. Subsequent commits add documentation only. The auditor must fetch the live PR head, verify the actual changed-file diff, and confirm run status for that exact head before issuing a verdict.
 
 ## 4. Preliminary internal findings — challenge these independently
 
