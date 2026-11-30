@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://msei.example/schemas/dosa-decision-registry-event-0.1.0.json",
+  "title": "DOSA Decision Registry Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry_version", "sequence", "event_id", "decision_id", "report_id",
+    "proposal_id", "source", "actor", "action", "occurred_at",
+    "scope", "previous_hash", "record_hash"
+  ],
+  "properties": {
+    "registry_version": { "const": "0.1.0" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "event_id": { "type": "string", "minLength": 1 },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "report_id": { "type": "string", "minLength": 1 },
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "workflow_run_id", "artifact_id", "artifact_digest", "snapshot_id", "alert_id"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "workflow_run_id": { "type": "integer", "minimum": 1 },
+        "artifact_id": { "type": "integer", "minimum": 1 },
+        "artifact_digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "snapshot_id": { "type": "string", "minLength": 1 },
+        "alert_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor_id", "role"],
+      "properties": {
+        "actor_id": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["owner", "system", "auditor"] }
+      }
+    },
+    "action": {
+      "enum": ["approve", "reject", "request_revision", "request_evidence", "defer", "investigate", "escalate", "acknowledge", "expire", "supersede"]
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "reason": { "type": "string" },
+    "scope": { "type": "string", "minLength": 1 },
+    "valid_until": { "type": ["string", "null"], "format": "date-time" },
+    "supersedes_event_id": { "type": ["string", "null"] },
+    "previous_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "record_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
