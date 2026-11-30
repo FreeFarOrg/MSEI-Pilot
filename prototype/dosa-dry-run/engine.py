@@ -64,37 +64,43 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
     for task in data.get("tasks", []):
         tid = task["task_id"]
         status = "in_progress"
+        status_rank = 99
+        def promote(candidate: str, rank: int) -> None:
+            nonlocal status, status_rank
+            if rank < status_rank:
+                status, status_rank = candidate, rank
         reasons = []
         refs = task.get("evidence_ids", [])
         if task.get("due_at") and task.get("observed_at"):
             if parse_time(task["observed_at"]) > parse_time(task["due_at"]) and not task.get("verified_complete"):
-                status = "at_risk"
+                promote("at_risk", 4)
                 reasons.append("Observed time is later than the due time and completion is not verified.")
                 add_risk(f"RSK-{tid}-DELAY", "high", "Delivery delay", 
                          f"Task {tid} is past its stated due time without verified completion.", refs)
         if task.get("blocked"):
-            status = "blocked"
+            promote("blocked", 0)
             reasons.append("Task is explicitly marked blocked.")
             add_risk(f"RSK-{tid}-BLOCK", "high", "Work item blocked",
                      f"Task {tid} has an unresolved blocker.", refs)
         if task.get("ci_status") == "failure":
-            status = "attention" if status != "blocked" else status
+            promote("attention", 3)
             reasons.append("Continuous Integration check failed.")
             add_risk(f"RSK-{tid}-CI", "high", "Automated check failed",
                      f"Task {tid} has a failing CI check.", refs)
         if task.get("builder_claimed_complete") and not task.get("verified_complete"):
-            status = "completed_unverified"
+            promote("completed_unverified", 2)
             reasons.append("Builder claims completion, but acceptance evidence is absent or incomplete.")
             add_risk(f"RSK-{tid}-UNVERIFIED", "high", "Completion is unverified",
                      f"Task {tid} cannot be marked completed_verified.", refs)
         if task.get("reviewer_disagreement"):
-            status = "attention" if status not in {"blocked", "completed_unverified"} else status
+            promote("attention", 3)
             reasons.append("Builder and Independent Reviewer assessments conflict.")
             add_risk(f"RSK-{tid}-REVIEW", "medium", "Independent review disagreement",
                      f"Task {tid} requires reconciliation of reviewer findings.", refs)
         if not refs or any(eid not in ev for eid in refs):
             reasons.append("One or more task evidence references are missing or invalid.")
-            status = "unknown" if status == "in_progress" else status
+            if status == "in_progress":
+                promote("unknown", 5)
         work_items.append({
             "work_item_id": tid, "title": task.get("title", tid),
             "status": status, "reasons": reasons,
