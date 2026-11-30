@@ -6,6 +6,7 @@ from pathlib import Path
 
 from dgs.policy import EmergencyHold, evaluate
 from dgs.registry_adapter import verify_registry, _record_hash, GENESIS_HASH
+from dgs.report import build_report
 
 
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
@@ -27,6 +28,9 @@ def request(**overrides):
 class PolicyTests(unittest.TestCase):
     def test_allowed_read_only_action(self):
         self.assertEqual(evaluate(request(), now=NOW)["decision"], "ALLOW")
+
+    def test_malformed_action_fails_closed(self):
+        self.assertEqual(evaluate(request(action=[]), now=NOW)["decision"], "DENY")
 
     def test_forbidden_github_write(self):
         result = evaluate(request(action="github.write"), now=NOW)
@@ -75,6 +79,23 @@ class PolicyTests(unittest.TestCase):
             self.assertTrue(result["valid"])
             self.assertEqual(result["mode"], "read_only")
             self.assertEqual(path.read_bytes(), before)
+
+    def test_report_separates_claims_and_has_no_owner_decision(self):
+        report = build_report(
+            report_id="R-1", generated_at="2026-11-30T12:00:00Z",
+            policy_version="0.1.0", evidence=[{"evidence_id": "E-1"}],
+            items=[{"class": "observed_fact", "statement": "PR is draft", "evidence_refs": ["E-1"]},
+                    {"class": "recommendation", "statement": "Keep under review", "evidence_refs": ["E-1"]}],
+        )
+        self.assertIsNone(report["owner_decision"])
+        self.assertFalse(report["execution_authorized"])
+        self.assertEqual(len(report["items"]), 2)
+
+    def test_report_rejects_unlinked_claim(self):
+        with self.assertRaisesRegex(ValueError, "evidence_reference_unknown"):
+            build_report(report_id="R-2", generated_at="2026-11-30T12:00:00Z",
+                         policy_version="0.1.0", evidence=[],
+                         items=[{"class": "agent_claim", "statement": "done", "evidence_refs": ["E-missing"]}])
 
     def test_registry_tamper_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
