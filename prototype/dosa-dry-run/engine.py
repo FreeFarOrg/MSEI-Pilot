@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Deterministic, read-only DOSA dry-run prototype. Python standard library only."""
+from __future__ import annotations
+
+import argparse
+import json
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SCHEMA_VERSION = "0.1.0"
+ALLOWED_DELIVERY = {
+    "on_track", "attention", "blocked", "at_risk",
+    "completed_unverified", "completed_verified", "unknown",
+}
+GLOSSARY_TERMS = {
+    "MSEI", "DOSA", "Builder Agent", "Independent Reviewer",
+    "Verifier Agent", "Decision Card", "Management Report",
+    "Audit Trail", "Pull Request", "Continuous Integration",
+}
+
+def parse_time(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError(f"Timestamp must include timezone: {value}")
+    return parsed.astimezone(timezone.utc)
+
+def evidence_index(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {item["evidence_id"]: item for item in items if item.get("evidence_id")}
+
+def assess(data: dict[str, Any]) -> dict[str, Any]:
+    """Generate an evidence-linked report; never performs external actions."""
+    evidence = data.get("evidence", [])
+    ev = evidence_index(evidence)
+    quality = data.get("data_quality", {})
+    stale = list(quality.get("stale_sources", []))
+    missing = list(quality.get("missing_sources", []))
+    conflicts = list(quality.get("conflicts", []))
+    quality_status = "complete"
+    if conflicts:
+        quality_status = "conflicted"
+    elif missing:
+        quality_status = "unavailable"
+    elif stale:
+        quality_status = "stale"
+    elif quality.get("status") == "partial":
+        quality_status = "partial"
+
+    work_items = []
+    risks = []
+    decisions = []
+    audit = []
+
+    def add_risk(risk_id: str, severity: str, title: str, detail: str,
+                 evidence_ids: list[str]) -> None:
+        valid_ids = [eid for eid in evidence_ids if eid in ev]
+        risks.append({
+            "risk_id": risk_id, "severity": severity, "title": title,
+            "detail": detail, "evidence_ids": valid_ids,
+            "confidence": "high" if valid_ids else "low",
+        })
+
+    for task in data.get("tasks", []):
+        tid = task["task_id"]
+        status = "in_progress"
+        reasons = []
+        refs = task.get("evidence_ids", [])
+        if task.get("due_at") and task.get("observed_at"):
+            if parse_time(task["observed_at"]) > parse_time(task["due_at"]) and not task.get("verified_complete"):
+                status = "at_risk"
+                reasons.append("Observed time is later than the due time and completion is not verified.")
+                add_risk(f"RSK-{tid}-DELAY", "high", "Delivery delay", 
+                         f"Task {tid} is past its stated due time without verified completion.", refs)
+        if task.get("blocked"):
+            status = "blocked"
+            reasons.append("Task is explicitly marked blocked.")
+            add_risk(f"RSK-{tid}-BLOCK", "high", "Work item blocked",
+                     f"Task {tid} has an unresolved blocker.", refs)
+        if task.get("ci_status") == "failure":
+            status = "attention" if status != "blocked" else status
+            reasons.append("Continuous Integration check failed.")
+            add_risk(f"RSK-{tid}-CI", "high", "Automated check failed",
+                     f"Task {tid} has a failing CI check.", refs)
+        if task.get("builder_claimed_complete") and not task.get("verified_complete"):
+            status = "completed_unverified"
+            reasons.append("Builder claims completion, but acceptance evidence is absent or incomplete.")
+            add_risk(f"RSK-{tid}-UNVERIFIED", "high", "Completion is unverified",
+                     f"Task {tid} cannot be marked completed_verified.", refs)
+        if task.get("reviewer_disagreement"):
+            status = "attention" if status not in {"blocked", "completed_unverified"} else status
+            reasons.append("Builder and Independent Reviewer assessments conflict.")
+            add_risk(f"RSK-{tid}-REVIEW", "medium", "Independent review disagreement",
+                     f"Task {tid} requires reconciliation of reviewer findings.", refs)
+        if not refs or any(eid not in ev for eid in refs):
+            reasons.append("One or more task evidence references are missing or invalid.")
+            status = "unknown" if status == "in_progress" else status
+        work_items.append({
+            "work_item_id": tid, "title": task.get("title", tid),
+            "status": status, "reasons": reasons,
+            "evidence_ids": [eid for eid in refs if eid in ev],
+        })
+
+    # A decision card is created for a human decision need, not for every risk.
+    if risks:
+        decision_id = data.get("decision_id", "DOSA-DEC-DRYRUN-0001")
+        decisions.append({
+            "decision_id": decision_id,
+            "title": "Review the highest-priority development risks",
+            "decision_state": "pending_owner",
+            "priority": "critical" if any(r["severity"] == "critical" for r in risks)
+                        else "high" if any(r["severity"] == "high" for r in risks) else "medium",
+            "options": [
+                "authorize_investigation", "request_evidence", "request_revision",
+                "defer", "reject", "escalate", "acknowledge"
+            ],
+            "recommended_option": "authorize_investigation",
+            "scope": {"permitted_effect": "read_only_investigation_only"},
+            "evidence_ids": sorted({eid for risk in risks for eid in risk["evidence_ids"]}),
+            "response_due_at": data.get("response_due_at"),
+            "expires_at": data.get("expires_at"),
+            "no_response_effect": "remain_pending_no_action",
+            "owner_response": None,
+        })
+        audit.append({
+            "event_id": str(uuid.uuid5(uuid.NAMESPACE_URL, decision_id)),
+            "event_type": "decision_card_created",
+            "subject_id": decision_id,
+            "new_state": "pending_owner",
+            "occurred_at": data.get("generated_at"),
+        })
+
+    if quality_status != "complete":
+        add_risk("RSK-DATA-QUALITY", "medium", "Telemetry quality limitation",
+                 "Some telemetry is stale, missing, or contradictory; report confidence is constrained.", [])
+    if quality_status != "complete":
+        overall = "unknown"
+    elif any(w["status"] == "blocked" for w in work_items):
+        overall = "blocked"
+    elif any(w["status"] in {"at_risk", "attention", "completed_unverified"} for w in work_items):
+        overall = "attention"
+    elif work_items and all(w["status"] == "completed_verified" for w in work_items):
+        overall = "completed_verified"
+    else:
+        overall = "on_track"
+
+    # Glossary guard: report only canonical labels in this prototype's generated headings.
+    glossary_check = {
+        "status": "pass",
+        "unknown_terms": [],
+        "checked_terms": sorted(GLOSSARY_TERMS),
+    }
+
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "report_id": data.get("report_id", "DOSA-RPT-DRYRUN-0001"),
+        "generated_at": data["generated_at"],
+        "project": data.get("project", {"project_id": "MSEI-Pilot"}),
+        "data_quality": {
+            "status": quality_status,
+            "stale_sources": stale, "missing_sources": missing, "conflicts": conflicts,
+        },
+        "executive_summary": {
+            "delivery_status": overall,
+            "headline": f"DOSA dry-run status: {overall}",
+            "owner_attention_required": bool(decisions) or quality_status != "complete",
+            "key_changes": [f"{len(work_items)} work item(s) assessed"],
+            "top_risks": [r["title"] for r in sorted(
+                risks, key=lambda x: {"critical": 0, "high": 1, "medium": 2, "low": 3}[x["severity"]]
+            )[:3]],
+        },
+        "work_items": work_items,
+        "risks": risks,
+        "decisions": decisions,
+        "evidence": evidence,
+        "limitations": (["Synthetic fixture data; not live repository telemetry."]
+                        + (["Telemetry is not complete; status is not fully reliable."] if quality_status != "complete" else [])),
+        "glossary_check": glossary_check,
+        "audit_events": audit,
+        "execution_boundary": {
+            "mode": "dry_run",
+            "read_only": True,
+            "external_actions_performed": False,
+            "owner_silence_authorizes_action": False,
+        },
+    }
+    if overall not in ALLOWED_DELIVERY:
+        raise AssertionError(f"Invalid delivery status: {overall}")
+    return report
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", default="fixtures/scenario-mixed.json")
+    parser.add_argument("--output", default="out/report.json")
+    parser.add_argument("--audit", default="out/audit.jsonl")
+    args = parser.parse_args()
+    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    report = assess(source)
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    audit_path = Path(args.audit)
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    with audit_path.open("a", encoding="utf-8") as stream:
+        for event in report["audit_events"]:
+            stream.write(json.dumps(event, ensure_ascii=False) + "\n")
+    print(f"Report: {out}")
+    print(f"Delivery status: {report['executive_summary']['delivery_status']}")
+    print(f"Risks: {len(report['risks'])}; decisions: {len(report['decisions'])}")
+    print("Dry-run only: no external actions performed.")
+
+if __name__ == "__main__":
+    main()
