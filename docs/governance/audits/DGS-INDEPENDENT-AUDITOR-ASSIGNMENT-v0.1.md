@@ -20,7 +20,7 @@ You are acting as an independent security and governance auditor. You did not au
 
 ### Required review tasks
 - Fetch the live PR #6 head and base SHA. State both in your report.
-- Inspect the full diff and all 15 changed files (or the current complete changed-file list).
+- Inspect the full diff and all files in the live complete changed-file list (currently 16; re-fetch before review).
 - Verify whether the Constitution blob `42ab6a0dbe4c9a65f9b6e83fcf18c16192fc2c72` is exactly the ratified content.
 - Independently recompute the ratification event's canonical SHA-256 and previous-hash chain. Do not rely on the stored value.
 - Run the DGS and Registry test suites independently; record exact commands and outputs.
