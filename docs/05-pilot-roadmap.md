@@ -1,15 +1,18 @@
 # MSEI-Pilot — Implementation Roadmap
 
-## Phase 0 — Repository foundation
+## Phase 0 — Public repository foundation
 **Status:** In progress
 
-- [x] Confirm canonical private organization repository.
+- [x] Confirm canonical organization repository.
+- [x] Make the canonical repository public.
 - [x] Initialize repository with a minimal root README.
-- [x] Create isolated foundation branch.
-- [ ] Review and accept foundation documents.
-- [ ] Verify repository security and branch protection settings.
+- [x] Create isolated foundation branch and draft Pull Request.
+- [ ] Align project documents with public visibility.
+- [ ] Decide project license and contribution/IP terms.
+- [ ] Verify exact repository security and branch protection rules.
+- [ ] Review Git history for accidental secrets or sensitive data.
 
-**Exit condition:** project scope, roles, architecture, evaluation protocol, and security baseline are accepted by the human owner.
+**Exit condition:** project scope, roles, architecture, evaluation protocol, contribution policy, and security baseline are accepted by the human owner.
 
 ## Phase 1 — Select the first experiment
 - Select one low-risk repository-contained task.
