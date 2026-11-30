@@ -9,6 +9,10 @@ from typing import Any
 
 GENESIS_HASH = "0" * 64
 SUPPORTED_REGISTRY_VERSION = "0.2.0"
+SUPPORTED_ACTIONS = {
+    "approve", "reject", "request_revision", "request_evidence", "defer",
+    "investigate", "escalate", "acknowledge", "expire", "supersede",
+}
 MAX_REGISTRY_BYTES = 10 * 1024 * 1024
 MAX_RECORDS = 100_000
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -74,6 +78,15 @@ def verify_registry(path: str | Path) -> dict[str, Any]:
             raise ValueError(f"missing_or_invalid_event_id:{seq}")
         if event_id in seen:
             raise ValueError(f"duplicate_event_id:{seq}")
+        for field in ("decision_id", "report_id", "proposal_id", "occurred_at"):
+            value = row.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"required_field_invalid:{field}:{seq}")
+        if row.get("action") not in SUPPORTED_ACTIONS:
+            raise ValueError(f"unsupported_action:{seq}")
+        for field in ("source", "actor", "scope"):
+            if not isinstance(row.get(field), dict) or not row[field]:
+                raise ValueError(f"required_object_invalid:{field}:{seq}")
         if row.get("previous_hash") != previous:
             raise ValueError(f"previous_hash_mismatch:{seq}")
         supplied_hash = row.get("record_hash")
