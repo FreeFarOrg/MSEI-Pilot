@@ -120,7 +120,9 @@ jobs:
       - name: Run GSC v0.2 tests
         working-directory: prototype/dosa-gsc
         run: python -m unittest discover -s tests -v
-      - name: Run DOSA Owner Console contract tests\n        run: python -m unittest discover -s prototype/dosa-owner-console/tests -v\n      - name: Validate snapshot contract
+      - name: Run DOSA Owner Console contract tests
+        run: python -m unittest discover -s prototype/dosa-owner-console/tests -v
+      - name: Validate snapshot contract
         working-directory: prototype/dosa-gsc
         run: python -m jsonschema -i out/normalized-snapshot.json schemas/snapshot.schema.json
       - name: Validate event ledger contract
