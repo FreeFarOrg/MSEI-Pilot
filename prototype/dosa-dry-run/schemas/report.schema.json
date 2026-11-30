@@ -3,42 +3,171 @@
   "$id": "https://msei.example/schemas/dosa-dry-run-report-0.1.0.json",
   "title": "DOSA Dry-Run Report",
   "type": "object",
-  "required": ["schema_version", "report_id", "generated_at", "data_quality", "executive_summary", "work_items", "risks", "decisions", "evidence", "execution_boundary"],
+  "required": [
+    "schema_version",
+    "report_id",
+    "generated_at",
+    "data_quality",
+    "executive_summary",
+    "work_items",
+    "risks",
+    "decisions",
+    "evidence",
+    "execution_boundary",
+    "evidence_firewall"
+  ],
   "properties": {
-    "schema_version": {"const": "0.1.0"},
-    "report_id": {"type": "string", "minLength": 1},
-    "generated_at": {"type": "string", "format": "date-time"},
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "data_quality": {
       "type": "object",
-      "required": ["status", "stale_sources", "missing_sources", "conflicts"],
+      "required": [
+        "status",
+        "stale_sources",
+        "missing_sources",
+        "conflicts"
+      ],
       "properties": {
-        "status": {"enum": ["complete", "partial", "stale", "conflicted", "unavailable"]},
-        "stale_sources": {"type": "array", "items": {"type": "string"}},
-        "missing_sources": {"type": "array", "items": {"type": "string"}},
-        "conflicts": {"type": "array", "items": {"type": "string"}}
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "stale",
+            "conflicted",
+            "unavailable"
+          ]
+        },
+        "stale_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "executive_summary": {
       "type": "object",
-      "required": ["delivery_status", "headline", "owner_attention_required"],
+      "required": [
+        "delivery_status",
+        "headline",
+        "owner_attention_required"
+      ],
       "properties": {
-        "delivery_status": {"enum": ["on_track", "attention", "blocked", "at_risk", "completed_unverified", "completed_verified", "unknown"]},
-        "headline": {"type": "string"},
-        "owner_attention_required": {"type": "boolean"}
+        "delivery_status": {
+          "enum": [
+            "on_track",
+            "attention",
+            "blocked",
+            "at_risk",
+            "completed_unverified",
+            "completed_verified",
+            "unknown"
+          ]
+        },
+        "headline": {
+          "type": "string"
+        },
+        "owner_attention_required": {
+          "type": "boolean"
+        }
       }
     },
-    "work_items": {"type": "array"},
-    "risks": {"type": "array"},
-    "decisions": {"type": "array"},
-    "evidence": {"type": "array"},
+    "work_items": {
+      "type": "array"
+    },
+    "risks": {
+      "type": "array"
+    },
+    "decisions": {
+      "type": "array"
+    },
+    "evidence": {
+      "type": "array"
+    },
     "execution_boundary": {
       "type": "object",
-      "required": ["mode", "read_only", "external_actions_performed", "owner_silence_authorizes_action"],
+      "required": [
+        "mode",
+        "read_only",
+        "external_actions_performed",
+        "owner_silence_authorizes_action"
+      ],
       "properties": {
-        "mode": {"const": "dry_run"},
-        "read_only": {"const": true},
-        "external_actions_performed": {"const": false},
-        "owner_silence_authorizes_action": {"const": false}
+        "mode": {
+          "const": "dry_run"
+        },
+        "read_only": {
+          "const": true
+        },
+        "external_actions_performed": {
+          "const": false
+        },
+        "owner_silence_authorizes_action": {
+          "const": false
+        }
+      }
+    },
+    "evidence_firewall": {
+      "type": "object",
+      "required": [
+        "rules_version",
+        "status",
+        "accepted_count",
+        "quarantined",
+        "stale_evidence_ids",
+        "trust_model"
+      ],
+      "properties": {
+        "rules_version": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warning",
+            "fail"
+          ]
+        },
+        "accepted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stale_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trust_model": {
+          "const": "source_derived_not_producer_supplied"
+        }
       }
     }
   }
