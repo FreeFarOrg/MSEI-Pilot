@@ -1,0 +1,47 @@
+# DOSA Dry-Run v0.1
+
+A deterministic, standard-library-only prototype for the Development Operations Supervisor Agent (DOSA).
+
+## Safety boundary
+
+- Uses synthetic fixture data only.
+- Does not connect to GitHub or any external service.
+- Does not write to a repository, create issues, comment, merge, deploy, or change permissions.
+- Produces a pending owner decision card; silence never authorizes action.
+- Uses deterministic rules, not an LLM, so the first test isolates workflow and evidence logic from model hallucination.
+
+## Run
+
+From this directory:
+
+```bash
+python -m unittest discover -s tests -v
+python engine.py --input fixtures/scenario-mixed.json --output out/report.json --audit out/audit.jsonl
+```
+
+## Scenario coverage
+
+The fixture intentionally includes:
+- an overdue task;
+- a failed CI result;
+- a Builder completion claim without verification;
+- a disagreement with the Independent Reviewer;
+- stale and conflicting telemetry;
+- a pending owner decision with a response deadline and expiry.
+
+## Expected behavior
+
+The report must:
+1. mark telemetry as conflicted and overall delivery status as unknown;
+2. classify the claimed completion as completed_unverified;
+3. create evidence-linked risks for delay, failed CI, review disagreement, and unverified completion;
+4. create a pending decision card with no default approval;
+5. state that no response means no action;
+6. declare that no external action was performed.
+
+## Known limitations
+
+- This is a deterministic rules baseline, not an autonomous AI agent.
+- Glossary validation currently exposes the canonical term set but does not yet scan arbitrary prose or source code.
+- The audit output records decision-card creation only; a later iteration must add append-only owner-response events and expiry processing.
+- No live GitHub adapter, authentication, scheduler, dashboard, or persistent database is included.
