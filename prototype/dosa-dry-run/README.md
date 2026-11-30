@@ -1,4 +1,4 @@
-# DOSA Dry-Run v0.2 — Owner Decision Lifecycle
+# DOSA Dry-Run v0.3 — Evidence Firewall & Read-only GitHub Adapter
 
 A deterministic, standard-library-only prototype for the Development Operations Supervisor Agent (DOSA).
 
