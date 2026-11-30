@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from owner_decisions import (
-    append_audit_event, apply_owner_event, initial_decision,
+    append_audit_event, apply_owner_event, deadline_status, initial_decision,
 )
 
 
@@ -59,6 +59,14 @@ class OwnerDecisionLifecycleTests(unittest.TestCase):
                 self.event("defer", new_response_due_at="2026-12-04T08:00:00Z")
             )
 
+    def test_request_revision_requires_reason(self):
+        with self.assertRaisesRegex(ValueError, "request_revision requires a reason"):
+            apply_owner_event(self.decision, self.event("request_revision"))
+        result = apply_owner_event(
+            self.decision, self.event("request_revision", reason="Acceptance criteria are incomplete")
+        )
+        self.assertEqual(result["decision_state"], "revision_requested")
+
     def test_request_evidence_requires_reason(self):
         with self.assertRaisesRegex(ValueError, "requires a reason"):
             apply_owner_event(self.decision, self.event("request_evidence"))
@@ -110,6 +118,20 @@ class OwnerDecisionLifecycleTests(unittest.TestCase):
                            reason="Evidence needed")
         with self.assertRaisesRegex(ValueError, "cannot move backwards"):
             apply_owner_event(state, older)
+
+    def test_deadline_status_flags_overdue_without_implicit_approval_or_expiry(self):
+        result = deadline_status(self.decision, "2026-12-02T08:00:00Z")
+        self.assertTrue(result["response_overdue"])
+        self.assertFalse(result["expiry_due"])
+        self.assertTrue(result["still_pending"])
+        self.assertEqual(self.decision["decision_state"], "pending_owner")
+
+    def test_late_event_replay_is_idempotent_after_system_expiry(self):
+        late = self.event("approve", event_id="EV-LATE-APPROVE",
+                          occurred_at="2026-12-03T08:00:00Z")
+        expired = apply_owner_event(self.decision, late)
+        replay = apply_owner_event(expired, late)
+        self.assertEqual(replay, expired)
 
     def test_terminal_decision_cannot_be_overwritten(self):
         approved = apply_owner_event(self.decision, self.event("approve"))
