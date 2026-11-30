@@ -33,6 +33,13 @@ class DosaDryRunTests(unittest.TestCase):
         self.assertEqual(decision["no_response_effect"], "remain_pending_no_action")
         self.assertIsNone(decision["owner_response"])
 
+    def test_blocked_state_has_precedence_over_unverified_claim(self):
+        task = self.data["tasks"][0]
+        task["blocked"] = True
+        report = assess(self.data)
+        result = next(x for x in report["work_items"] if x["work_item_id"] == "TASK-17")
+        self.assertEqual(result["status"], "blocked")
+
     def test_no_external_actions(self):
         report = assess(self.data)
         boundary = report["execution_boundary"]
