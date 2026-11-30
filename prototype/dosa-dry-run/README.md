@@ -1,4 +1,4 @@
-# DOSA Dry-Run v0.1
+# DOSA Dry-Run v0.2 — Owner Decision Lifecycle
 
 A deterministic, standard-library-only prototype for the Development Operations Supervisor Agent (DOSA).
 
@@ -39,7 +39,7 @@ The report must:
 5. state that no response means no action;
 6. declare that no external action was performed.
 
-## Known limitations
+## v0.2 owner decision lifecycle\n\nThe `owner_decisions.py` module provides a deterministic event-driven lifecycle for owner responses. Supported owner actions are approve, reject, defer, request evidence, escalate, and acknowledge. The system may expire a decision only at or after its expiry timestamp. Decisions are bound to their decision ID, terminal states cannot be overwritten, duplicate event IDs are idempotent, and owner approval never grants technical execution authority. Silence remains pending until explicit expiry; it never becomes consent.\n\nThe JSONL writer appends events but is not tamper-proof, cryptographically signed, or durable storage. Do not treat it as a production audit ledger.\n\n## Known limitations
 
 - This is a deterministic rules baseline, not an autonomous AI agent.
 - Glossary validation currently exposes the canonical term set but does not yet scan arbitrary prose or source code.
