@@ -11,6 +11,10 @@ class GitHubReadOnlyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "allowlist"):
             validate_read_only_request("GET", "https://api.github.com/user")
 
+    def test_prefix_lookalike_endpoint_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "allowlist"):
+            validate_read_only_request("GET", "https://api.github.com/repos/acme/demo/pulls-evil")
+
     def test_approved_read_endpoint_is_accepted(self):
         validate_read_only_request("GET", "https://api.github.com/repos/acme/demo/pulls/2")
 
