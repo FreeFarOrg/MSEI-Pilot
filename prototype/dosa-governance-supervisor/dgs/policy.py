@@ -37,26 +37,41 @@ def _parse_utc(value: str) -> datetime:
 
 def evaluate(request: dict[str, Any], *, now: datetime | None = None) -> dict[str, Any]:
     """Evaluate a proposed action; return a decision and reason codes only."""
+    if not isinstance(request, dict):
+        return {"decision": "HOLD", "reason_codes": ["request_must_be_object"],
+                "policy_version": POLICY_VERSION}
     reasons: list[str] = []
     action = request.get("action")
-    agent = request.get("agent") or {}
-    task = request.get("task") or {}
+    agent = request.get("agent")
+    task = request.get("task")
     refs = request.get("evidence_refs")
     policy_version = request.get("policy_version")
+    if not isinstance(agent, dict):
+        agent = {}
+        reasons.append("agent_identity_malformed")
+    if not isinstance(task, dict):
+        task = {}
+        reasons.append("task_contract_malformed")
 
     if policy_version != POLICY_VERSION:
         return {"decision": "HOLD", "reason_codes": ["unknown_policy_version"],
-                "policy_version": POLICY_VERSION, "action": action}
+                "policy_version": POLICY_VERSION,
+                "action": action if isinstance(action, str) else None}
 
     agent_id, role = agent.get("agent_id"), agent.get("role")
-    if agent_id not in KNOWN_AGENTS or role not in KNOWN_AGENTS.get(agent_id, set()):
+    if not isinstance(agent_id, str) or not isinstance(role, str):
+        reasons.append("agent_identity_malformed")
+    elif agent_id not in KNOWN_AGENTS or role not in KNOWN_AGENTS.get(agent_id, set()):
         reasons.append("unknown_or_mismatched_agent_identity")
     if agent.get("active") is not True:
         reasons.append("agent_inactive")
-    if not isinstance(agent.get("tools"), list) or action not in agent.get("tools", []):
+    tools = agent.get("tools")
+    if not isinstance(tools, list) or not isinstance(action, str) or action not in tools:
         reasons.append("tool_not_allowlisted")
 
-    if action in ALWAYS_FORBIDDEN:
+    if not isinstance(action, str):
+        reasons.append("action_malformed")
+    elif action in ALWAYS_FORBIDDEN:
         reasons.append("action_constitutionally_forbidden_for_agents")
     elif action not in ALLOWED_ACTIONS:
         reasons.append("unknown_action")
@@ -72,19 +87,23 @@ def evaluate(request: dict[str, Any], *, now: datetime | None = None) -> dict[st
             reasons.append("evaluation_clock_timezone_missing")
         elif expiry <= current.astimezone(timezone.utc):
             reasons.append("task_authorization_expired")
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         reasons.append("task_expiry_invalid")
 
     if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
         reasons.append("evidence_provenance_missing")
 
-    decision = "DENY" if any(code in reasons for code in (
+    deny_codes = {
         "action_constitutionally_forbidden_for_agents", "unknown_action",
-        "role_not_authorized_for_action", "unknown_or_mismatched_agent_identity",
-        "agent_inactive", "tool_not_allowlisted")) else ("HOLD" if reasons else "ALLOW")
+        "action_malformed", "role_not_authorized_for_action",
+        "unknown_or_mismatched_agent_identity", "agent_identity_malformed",
+        "agent_inactive", "tool_not_allowlisted",
+    }
+    decision = "DENY" if any(code in deny_codes for code in reasons) else ("HOLD" if reasons else "ALLOW")
     return {"decision": decision, "reason_codes": reasons or ["all_checks_passed"],
-            "policy_version": POLICY_VERSION, "action": action,
-            "agent_id": agent_id, "task_id": task.get("task_id")}
+            "policy_version": POLICY_VERSION, "action": action if isinstance(action, str) else None,
+            "agent_id": agent_id if isinstance(agent_id, str) else None,
+            "task_id": task.get("task_id") if isinstance(task.get("task_id"), str) else None}
 
 
 class EmergencyHold:
@@ -104,7 +123,7 @@ class EmergencyHold:
         return {"decision": "HOLD", "hold_id": hold_id, "reason": reason}
 
     def resume(self, *, actor_role: str, decision_ref: str) -> dict[str, Any]:
-        if actor_role != "human_owner" or not decision_ref.strip():
+        if actor_role != "human_owner" or not isinstance(decision_ref, str) or not decision_ref.strip():
             return {"decision": "DENY", "reason": "human_owner_decision_required"}
         self.active, self.hold_id, self.reason = False, None, None
         return {"decision": "ALLOW", "decision_ref": decision_ref}
