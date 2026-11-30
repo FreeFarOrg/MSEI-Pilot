@@ -3,7 +3,7 @@
   "repository": "FreeFarOrg/MSEI-Pilot",
   "pull_request": 6,
   "review_target": {
-    "head_sha": "7f2cfbca06e261cdb9a5a1fa1814701715d899c6",
+    "head_sha": "6293caacfcd14ebb02dfc8a1c7f76b5e0b863a10",
     "base_branch": "feature/dosa-decision-registry-v0.2",
     "base_sha": "51aff84438a695fe03dfcf4d52cede26dc8cf2f2"
   },
@@ -51,10 +51,11 @@
     ".github/workflows/dosa-governance-supervisor.yml",
     ".github/workflows/dosa-decision-registry.yml"
   ],
-  "package_commit": "164693162820ec5ba7219557851761446e60a628",
+  "package_commit": "6293caacfcd14ebb02dfc8a1c7f76b5e0b863a10",
   "limitations": [
     "Workflow results are for code/schema commit 7e952a902b4491053335388b31abbfcfe13f7de2; documentation-only changes followed.",
     "This manifest does not prove the event hash-chain is valid; the independent reviewer must recompute it.",
-    "This manifest is not a digital signature, trusted timestamp, or independent audit attestation."
+    "This manifest is not a digital signature, trusted timestamp, or independent audit attestation.",
+    "Audit package and evidence manifest are documentation artifacts; CI success does not constitute independent audit approval."
   ]
 }
