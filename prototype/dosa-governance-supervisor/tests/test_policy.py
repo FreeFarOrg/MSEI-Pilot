@@ -12,6 +12,20 @@ from dgs.report import build_report
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
 
 
+def registry_row(event_id="E-1"):
+    row = {
+        "registry_version": "0.2.0", "sequence": 1, "event_id": event_id,
+        "decision_id": "D-1", "report_id": "R-1", "proposal_id": "P-1",
+        "source": {"system": "test", "ref": "fixture"},
+        "actor": {"type": "human", "id": "owner-fixture"},
+        "occurred_at": "2026-11-30T12:00:00Z",
+        "scope": {"resource": "fixture", "expires_at": "2026-12-01T00:00:00Z"},
+        "action": "acknowledge", "previous_hash": GENESIS_HASH,
+    }
+    row["record_hash"] = _record_hash(row)
+    return row
+
+
 def request(**overrides):
     value = {
         "action": "registry.read",
@@ -70,32 +84,13 @@ class PolicyTests(unittest.TestCase):
     def test_registry_verifier_is_read_only_and_validates_chain(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
-            row = {"registry_version": "0.2.0", "sequence": 1, "event_id": "E-1",
-                   "previous_hash": GENESIS_HASH, "action": "acknowledge"}
-            row["record_hash"] = _record_hash(row)
+            row = registry_row()
             path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             before = path.read_bytes()
             result = verify_registry(path)
             self.assertTrue(result["valid"])
             self.assertEqual(result["mode"], "read_only")
             self.assertEqual(path.read_bytes(), before)
-
-    def test_report_separates_claims_and_has_no_owner_decision(self):
-        report = build_report(
-            report_id="R-1", generated_at="2026-11-30T12:00:00Z",
-            policy_version="0.1.0", evidence=[{"evidence_id": "E-1"}],
-            items=[{"class": "observed_fact", "statement": "PR is draft", "evidence_refs": ["E-1"]},
-                    {"class": "recommendation", "statement": "Keep under review", "evidence_refs": ["E-1"]}],
-        )
-        self.assertIsNone(report["owner_decision"])
-        self.assertFalse(report["execution_authorized"])
-        self.assertEqual(len(report["items"]), 2)
-
-    def test_report_rejects_unlinked_claim(self):
-        with self.assertRaisesRegex(ValueError, "evidence_reference_unknown"):
-            build_report(report_id="R-2", generated_at="2026-11-30T12:00:00Z",
-                         policy_version="0.1.0", evidence=[],
-                         items=[{"class": "agent_claim", "statement": "done", "evidence_refs": ["E-missing"]}])
 
     def test_registry_empty_is_not_an_allow(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -109,19 +104,34 @@ class PolicyTests(unittest.TestCase):
     def test_registry_rejects_unhashable_event_id(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
-            row = {"registry_version": "0.2.0", "sequence": 1, "event_id": ["bad"],
-                   "previous_hash": GENESIS_HASH, "action": "acknowledge"}
-            row["record_hash"] = _record_hash(row)
-            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            row = registry_row(event_id=["bad"])
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "missing_or_invalid_event_id"):
                 verify_registry(path)
 
     def test_registry_rejects_duplicate_json_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
-            path.write_text('{"sequence":1,"sequence":1}\\n', encoding="utf-8")
+            path.write_text('{"sequence":1,"sequence":1}\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "invalid_or_ambiguous_json_line"):
                 verify_registry(path)
+
+    def test_report_separates_claims_and_has_no_owner_decision(self):
+        report = build_report(
+            report_id="R-1", generated_at="2026-11-30T12:00:00Z",
+            policy_version="0.1.0", evidence=[{"evidence_id": "E-1"}],
+            items=[{"class": "observed_fact", "statement": "PR is draft", "evidence_refs": ["E-1"]},
+                   {"class": "recommendation", "statement": "Keep under review", "evidence_refs": ["E-1"]}],
+        )
+        self.assertIsNone(report["owner_decision"])
+        self.assertFalse(report["execution_authorized"])
+        self.assertEqual(len(report["items"]), 2)
+
+    def test_report_rejects_unlinked_claim(self):
+        with self.assertRaisesRegex(ValueError, "evidence_reference_unknown"):
+            build_report(report_id="R-2", generated_at="2026-11-30T12:00:00Z",
+                         policy_version="0.1.0", evidence=[],
+                         items=[{"class": "agent_claim", "statement": "done", "evidence_refs": ["E-missing"]}])
 
     def test_report_rejects_malformed_evidence_id(self):
         with self.assertRaisesRegex(ValueError, "evidence_id_invalid"):
@@ -132,9 +142,7 @@ class PolicyTests(unittest.TestCase):
     def test_registry_tamper_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.jsonl"
-            row = {"registry_version": "0.2.0", "sequence": 1, "event_id": "E-1",
-                   "previous_hash": GENESIS_HASH, "action": "acknowledge"}
-            row["record_hash"] = _record_hash(row)
+            row = registry_row()
             row["action"] = "approve"
             path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "record_hash_mismatch"):
