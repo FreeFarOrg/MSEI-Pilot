@@ -65,6 +65,18 @@ class EvidenceFirewallTests(unittest.TestCase):
         result = inspect_evidence([item], "2026-11-30T09:00:00Z")
         self.assertEqual(result["quarantined"][0]["reason"], "unknown_source_type")
 
+    def test_stale_source_observation_is_flagged(self):
+        item = {
+            "evidence_id": "EVD-STALE-1", "source_type": "github_issue",
+            "source_uri": "https://github.com/acme/demo/issues/1",
+            "source_id": "issue/1", "observed_at": "2026-11-01T08:00:00Z",
+            "retrieved_at": "2026-11-30T08:00:00Z", "claim_supported": "Issue is open",
+        }
+        result = inspect_evidence([item], "2026-11-30T09:00:00Z")
+        self.assertTrue(result["accepted"][0]["is_stale"])
+        self.assertEqual(result["stale_evidence_ids"], ["EVD-STALE-1"])
+        self.assertEqual(result["status"], "warning")
+
     def test_duplicate_evidence_ids_are_rejected(self):
         item = {
             "evidence_id": "EVD-AGENT-3", "source_type": "agent_claim",
