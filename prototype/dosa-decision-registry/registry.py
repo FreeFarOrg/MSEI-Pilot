@@ -44,7 +44,12 @@ def read_registry(path: str | Path) -> list[dict[str, Any]]:
     return rows
 
 def append_event(path: str | Path, event: dict[str, Any]) -> dict[str, Any]:
+    reserved={"registry_version","sequence","previous_hash","record_hash"}
+    if reserved.intersection(event): raise ValueError("Event contains reserved registry metadata fields.")
+    allowed={"event_id","decision_id","report_id","proposal_id","source","actor","action","occurred_at","reason","scope","valid_until","supersedes_event_id"}
+    if set(event)-allowed: raise ValueError("Event contains unsupported fields.")
     if event.get("action") not in ACTIONS: raise ValueError("Unsupported registry action.")
+    if not isinstance(event.get("source"),dict) or not isinstance(event.get("actor"),dict): raise ValueError("source and actor must be objects.")
     required=("event_id","decision_id","report_id","proposal_id","source","actor","occurred_at","scope")
     if any(not event.get(k) for k in required): raise ValueError("Missing required event fields.")
     target=Path(path); target.parent.mkdir(parents=True,exist_ok=True)
@@ -74,6 +79,7 @@ def verify_gsc_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
     records=ledger.get("records")
     if not isinstance(records,list): raise ValueError("GSC ledger records must be an array.")
     for seq,row in enumerate(records,1):
+        if not isinstance(row,dict): raise ValueError(f"GSC ledger record {seq} must be an object.")
         if row.get("sequence") != seq or row.get("previous_hash") != previous: raise ValueError(f"GSC ledger chain break at record {seq}.")
         if row.get("record_hash") != record_hash(row): raise ValueError(f"GSC ledger hash mismatch at record {seq}.")
         previous=row["record_hash"]
