@@ -82,7 +82,8 @@ def verify_registry(path: str | Path) -> dict[str, Any]:
             value = row.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"required_field_invalid:{field}:{seq}")
-        if row.get("action") not in SUPPORTED_ACTIONS:
+        action = row.get("action")
+        if not isinstance(action, str) or action not in SUPPORTED_ACTIONS:
             raise ValueError(f"unsupported_action:{seq}")
         for field in ("source", "actor", "scope"):
             if not isinstance(row.get(field), dict) or not row[field]:
