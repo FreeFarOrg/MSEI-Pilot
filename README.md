@@ -34,6 +34,8 @@ No open-source license has been selected yet. Until a license and contribution t
 - [Security and Governance](docs/03-security-and-governance.md)
 - [Evaluation Protocol](docs/04-evaluation-protocol.md)
 - [Pilot Roadmap](docs/05-pilot-roadmap.md)
+- [DOSA Data and Reporting Contract](docs/06-dosa-data-contract.md)
+- [Controlled Glossary and Acronym Register](docs/07-glossary.md)
 - [Contribution Guide](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
 
