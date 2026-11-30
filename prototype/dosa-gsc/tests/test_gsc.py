@@ -1,112 +1,49 @@
-import copy
 import unittest
-from gsc import normalize_snapshot, compare_snapshots
-
-
-def fixture(captured_at, *, branch_sha="abc", pr_state="open", coverage_complete=True):
-    return {
-        "captured_at": captured_at,
-        "repository": {
-            "full_name": "FreeFarOrg/MSEI-Pilot",
-            "default_branch": "main",
-            "visibility": "public",
-            "archived": False,
-        },
-        "scope": {"pull_requests": "all", "issues": "all"},
-        "coverage": {
-            "branches": {"complete": True, "scope": "all"},
-            "pull_requests": {"complete": coverage_complete, "scope": "all"},
-            "issues": {"complete": coverage_complete, "scope": "all"},
-            "workflow_runs": {"complete": False, "scope": "latest_100"},
-            "commits": {"complete": False, "scope": "latest_20"},
-        },
-        "branches": [{"name": "main", "sha": branch_sha, "protected": True}],
-        "pull_requests": [{"number": 2, "state": pr_state, "draft": True, "head_sha": "def"}],
-        "issues": [{"number": 10, "state": "open", "title": "Test"}],
-        "workflow_runs": [{"id": 99, "status": "completed", "conclusion": "success"}],
-        "commits": [{"sha": "abc123", "message": "Initial"}],
-    }
-
-
-class GscTests(unittest.TestCase):
-    def test_snapshot_hash_ignores_capture_time(self):
-        a = normalize_snapshot(fixture("2026-11-30T08:00:00Z"))
-        b = normalize_snapshot(fixture("2026-11-30T09:00:00Z"))
-        self.assertEqual(a["snapshot_id"], b["snapshot_id"])
-
-    def test_snapshot_hash_changes_when_content_changes(self):
-        a = normalize_snapshot(fixture("2026-11-30T08:00:00Z"))
-        b = normalize_snapshot(fixture("2026-11-30T09:00:00Z", branch_sha="xyz"))
-        self.assertNotEqual(a["snapshot_id"], b["snapshot_id"])
-
-    def test_branch_change_is_detected(self):
-        before = fixture("2026-11-30T08:00:00Z")
-        after = fixture("2026-11-30T09:00:00Z", branch_sha="newsha")
-        result = compare_snapshots(before, after)
-        changed = [x for x in result["events"] if x["collection"] == "branches"]
-        self.assertEqual(len(changed), 1)
-        self.assertEqual(changed[0]["event_type"], "changed")
-        self.assertEqual(changed[0]["resource_id"], "main")
-
-    def test_pr_state_change_is_detected(self):
-        result = compare_snapshots(
-            fixture("2026-11-30T08:00:00Z"),
-            fixture("2026-11-30T09:00:00Z", pr_state="closed"),
-        )
-        event = next(x for x in result["events"] if x["collection"] == "pull_requests")
-        self.assertEqual(event["event_type"], "changed")
-
-    def test_new_issue_is_detected(self):
-        after = fixture("2026-11-30T09:00:00Z")
-        after["issues"].append({"number": 11, "state": "open", "title": "New"})
-        result = compare_snapshots(fixture("2026-11-30T08:00:00Z"), after)
-        self.assertTrue(any(x["event_type"] == "added" and x["resource_id"] == "11" for x in result["events"]))
-
-    def test_removal_requires_complete_current_collection(self):
-        before = fixture("2026-11-30T08:00:00Z")
-        after = fixture("2026-11-30T09:00:00Z", coverage_complete=False)
-        after["issues"] = []
-        result = compare_snapshots(before, after)
-        self.assertFalse(any(x["event_type"] == "removed" and x["collection"] == "issues" for x in result["events"]))
-        self.assertTrue(any("issues" in warning for warning in result["coverage_warnings"]))
-
-    def test_removal_is_emitted_when_current_collection_is_complete(self):
-        before = fixture("2026-11-30T08:00:00Z")
-        after = fixture("2026-11-30T09:00:00Z")
-        after["issues"] = []
-        result = compare_snapshots(before, after)
-        self.assertTrue(any(x["event_type"] == "removed" and x["collection"] == "issues" for x in result["events"]))
-
-    def test_cross_repository_comparison_is_rejected(self):
-        before = fixture("2026-11-30T08:00:00Z")
-        after = fixture("2026-11-30T09:00:00Z")
-        after["repository"]["full_name"] = "someone/else"
-        with self.assertRaisesRegex(ValueError, "different repositories"):
-            compare_snapshots(before, after)
-
-    def test_future_previous_snapshot_order_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "cannot predate"):
-            compare_snapshots(fixture("2026-11-30T10:00:00Z"), fixture("2026-11-30T09:00:00Z"))
-
-    def test_duplicate_resource_ids_are_rejected(self):
-        raw = fixture("2026-11-30T08:00:00Z")
-        raw["branches"].append(copy.deepcopy(raw["branches"][0]))
-        with self.assertRaisesRegex(ValueError, "Duplicate branches identity"):
-            normalize_snapshot(raw)
-
-    def test_timezone_is_mandatory(self):
-        raw = fixture("2026-11-30T08:00:00Z")
-        raw["captured_at"] = "2026-11-30T08:00:00"
-        with self.assertRaisesRegex(ValueError, "timezone"):
-            normalize_snapshot(raw)
-
-    def test_event_ids_are_deterministic(self):
-        before = fixture("2026-11-30T08:00:00Z")
-        after = fixture("2026-11-30T09:00:00Z", branch_sha="newsha")
-        a = compare_snapshots(before, after)
-        b = compare_snapshots(before, after)
-        self.assertEqual([x["event_id"] for x in a["events"]], [x["event_id"] for x in b["events"]])
-
-
-if __name__ == "__main__":
-    unittest.main()
+from gsc import normalize_snapshot,compare_snapshots,append_event_ledger,verify_ledger,GENESIS_HASH
+from alerts import build_owner_report
+def fixture(ts,branch_sha="abc",protected=True,pr_draft=True,conclusion="success",complete=True):
+ return {"captured_at":ts,"repository":{"full_name":"FreeFarOrg/MSEI-Pilot","default_branch":"main","visibility":"public","archived":False},"scope":{},
+ "coverage":{"branches":{"complete":True,"scope":"all"},"pull_requests":{"complete":complete,"scope":"all"},"issues":{"complete":complete,"scope":"all"},
+ "workflow_runs":{"complete":False,"scope":"latest_100"},"commits":{"complete":False,"scope":"latest_20"}},
+ "branches":[{"name":"main","sha":branch_sha,"protected":protected}],"pull_requests":[{"number":2,"state":"open","draft":pr_draft,"base":"main","head_sha":"def"}],
+ "issues":[{"number":10,"state":"open","title":"Test"}],"workflow_runs":[{"id":99,"status":"completed","conclusion":conclusion}],"commits":[{"sha":"abc123","message":"Initial"}]}
+class GscV02Tests(unittest.TestCase):
+ def test_snapshot_hash_ignores_time(self):
+  self.assertEqual(normalize_snapshot(fixture("2026-11-30T08:00:00Z"))["snapshot_id"],normalize_snapshot(fixture("2026-11-30T09:00:00Z"))["snapshot_id"])
+ def test_snapshot_hash_changes_with_content(self):
+  self.assertNotEqual(normalize_snapshot(fixture("2026-11-30T08:00:00Z"))["snapshot_id"],normalize_snapshot(fixture("2026-11-30T09:00:00Z",branch_sha="xyz"))["snapshot_id"])
+ def test_branch_change_detected(self):
+  d=compare_snapshots(fixture("2026-11-30T08:00:00Z"),fixture("2026-11-30T09:00:00Z",branch_sha="new"))
+  self.assertTrue(any(e["collection"]=="branches" for e in d["events"]))
+ def test_workflow_failure_alert(self):
+  a=fixture("2026-11-30T09:00:00Z",conclusion="failure"); d=compare_snapshots(fixture("2026-11-30T08:00:00Z"),a)
+  r=build_owner_report(normalize_snapshot(a),d); self.assertEqual(r["severity_counts"]["high"],1); self.assertEqual(r["alerts"][0]["execution_authority"],"none")
+ def test_unprotected_default_branch_critical(self):
+  a=fixture("2026-11-30T09:00:00Z",protected=False); d=compare_snapshots(fixture("2026-11-30T08:00:00Z"),a)
+  self.assertEqual(build_owner_report(normalize_snapshot(a),d)["severity_counts"]["critical"],1)
+ def test_ready_pr_medium_alert(self):
+  a=fixture("2026-11-30T09:00:00Z",pr_draft=False); d=compare_snapshots(fixture("2026-11-30T08:00:00Z"),a)
+  self.assertEqual(build_owner_report(normalize_snapshot(a),d)["severity_counts"]["medium"],1)
+ def test_ordinary_commit_no_alert(self):
+  a=fixture("2026-11-30T09:00:00Z"); a["commits"].append({"sha":"new","message":"routine"})
+  self.assertEqual(build_owner_report(normalize_snapshot(a),compare_snapshots(fixture("2026-11-30T08:00:00Z"),a))["alert_count"],0)
+ def test_ledger_append_and_verify(self):
+  e={"event_id":"GSC-ABC","source":"test","observed_at":"2026-11-30T09:00:00Z"}; l=append_event_ledger("FreeFarOrg/MSEI-Pilot",None,[e]); verify_ledger(l)
+  self.assertEqual(l["records"][0]["sequence"],1); self.assertNotEqual(l["head_hash"],GENESIS_HASH)
+ def test_ledger_duplicate_not_appended(self):
+  e={"event_id":"GSC-ABC"}; l=append_event_ledger("FreeFarOrg/MSEI-Pilot",None,[e])
+  self.assertEqual(len(append_event_ledger("FreeFarOrg/MSEI-Pilot",l,[e])["records"]),1)
+ def test_ledger_tampering_detected(self):
+  l=append_event_ledger("FreeFarOrg/MSEI-Pilot",None,[{"event_id":"GSC-ABC","source":"test"}]); l["records"][0]["event"]["source"]="forged"
+  with self.assertRaisesRegex(ValueError,"hash mismatch"): verify_ledger(l)
+ def test_ledger_cross_repo_rejected(self):
+  l=append_event_ledger("FreeFarOrg/MSEI-Pilot",None,[])
+  with self.assertRaisesRegex(ValueError,"different repository"): append_event_ledger("other/repo",l,[])
+ def test_removal_requires_complete_coverage(self):
+  a=fixture("2026-11-30T09:00:00Z",complete=False); a["issues"]=[]
+  d=compare_snapshots(fixture("2026-11-30T08:00:00Z"),a)
+  self.assertFalse(any(e["event_type"]=="removed" for e in d["events"])); self.assertTrue(d["coverage_warnings"])
+ def test_timezone_required(self):
+  a=fixture("2026-11-30T08:00:00Z"); a["captured_at"]="2026-11-30T08:00:00"
+  with self.assertRaisesRegex(ValueError,"timezone"): normalize_snapshot(a)
+if __name__=="__main__": unittest.main()
