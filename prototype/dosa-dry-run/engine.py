@@ -45,7 +45,8 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
         quality_status = "conflicted"
     elif missing:
         quality_status = "unavailable"
-    elif stale:
+    elif stale or firewall_result["stale_evidence_ids"]:
+        stale.extend(eid for eid in firewall_result["stale_evidence_ids"] if eid not in stale)
         quality_status = "stale"
     elif quality.get("status") == "partial":
         quality_status = "partial"
@@ -105,6 +106,7 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             eid in ev
             and ev[eid].get("source_type") == "verifier_test_result"
             and ev[eid].get("integrity") in {"test_observed", "human_confirmed"}
+            and not ev[eid].get("is_stale", False)
             for eid in verification_ids
         )
         completion_verified = (
