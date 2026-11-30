@@ -22,7 +22,8 @@ def verify_chain(records: list[dict[str, Any]]) -> dict[str, Any]:
     for seq, row in enumerate(records, 1):
         if row.get("sequence") != seq: raise ValueError(f"Invalid sequence at record {seq}.")
         eid = row.get("event_id")
-        if not eid or eid in seen: raise ValueError(f"Missing or duplicate event_id at record {seq}.")
+        if not isinstance(eid, str) or not eid.strip() or eid in seen:
+            raise ValueError(f"Missing or duplicate event_id at record {seq}.")
         if row.get("previous_hash") != previous: raise ValueError(f"Broken previous_hash at record {seq}.")
         actual = record_hash(row)
         if row.get("record_hash") != actual: raise ValueError(f"record_hash mismatch at record {seq}.")
@@ -45,19 +46,24 @@ def append_jsonl(path: str | Path, row: dict[str, Any], id_field: str) -> dict[s
     target=Path(path); rows=read_jsonl(target)
     if any(x.get(id_field)==row.get(id_field) for x in rows): raise ValueError(f"Duplicate {id_field}.")
     target.parent.mkdir(parents=True,exist_ok=True)
-    with target.open("a",encoding="utf-8") as out: out.write(json.dumps(row,sort_keys=True,ensure_ascii=False)+"\\n")
+    with target.open("a",encoding="utf-8") as out: out.write(json.dumps(row,sort_keys=True,ensure_ascii=False)+"\n")
     return row
 
 def append_event(path: str | Path, event: dict[str, Any]) -> dict[str, Any]:
-    if event.get("action") not in ACTIONS: raise ValueError("Unsupported registry action.")
+    action = event.get("action")
+    if not isinstance(action, str) or action not in ACTIONS: raise ValueError("Unsupported registry action.")
     required=("event_id","decision_id","report_id","proposal_id","source","actor","occurred_at","scope")
     if any(not event.get(k) for k in required): raise ValueError("Missing required event fields.")
+    if not isinstance(event.get("event_id"), str) or not isinstance(event.get("decision_id"), str):
+        raise ValueError("Invalid event or decision identifier.")
+    if not isinstance(event.get("source"), dict) or not isinstance(event.get("actor"), dict) or not isinstance(event.get("scope"), (dict, str)):
+        raise ValueError("Invalid source, actor, or scope structure.")
     target=Path(path); rows=read_jsonl(target); verify_chain(rows)
     if any(x["event_id"]==event["event_id"] for x in rows): raise ValueError("Duplicate event_id.")
     row={"registry_version":"0.2.0","sequence":len(rows)+1,**event,"previous_hash":rows[-1]["record_hash"] if rows else GENESIS_HASH}
     row["record_hash"]=record_hash(row)
     target.parent.mkdir(parents=True,exist_ok=True)
-    with target.open("a",encoding="utf-8") as out: out.write(json.dumps(row,sort_keys=True,ensure_ascii=False)+"\\n")
+    with target.open("a",encoding="utf-8") as out: out.write(json.dumps(row,sort_keys=True,ensure_ascii=False)+"\n")
     return row
 
 def verify_gsc_ledger(ledger: dict[str,Any]) -> dict[str,Any]:
@@ -125,7 +131,7 @@ def backup_registry(source: str | Path, destination: str | Path) -> dict[str,Any
     rows=read_jsonl(source); check=verify_chain(rows)
     payload={"backup_version":"1.0","record_count":len(rows),"head_hash":check["head_hash"],"events":rows}
     Path(destination).parent.mkdir(parents=True,exist_ok=True)
-    Path(destination).write_text(json.dumps(payload,sort_keys=True,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    Path(destination).write_text(json.dumps(payload,sort_keys=True,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     payload["backup_sha256"]=hashlib.sha256(canonical(payload)).hexdigest()
     return payload
 
@@ -137,6 +143,18 @@ def restore_registry(backup_path: str | Path, destination: str | Path) -> dict[s
     if payload.get("record_count")!=len(rows) or payload.get("head_hash")!=check["head_hash"]: raise ValueError("Backup metadata does not match event stream.")
     target=Path(destination); target.parent.mkdir(parents=True,exist_ok=True)
     if target.exists() and target.stat().st_size: raise FileExistsError("Restore destination must be absent or empty.")
-    target.write_text("".join(json.dumps(r,sort_keys=True,ensure_ascii=False)+"\\n" for r in rows),encoding="utf-8")
+    target.write_text("".join(json.dumps(r,sort_keys=True,ensure_ascii=False)+"\n" for r in rows),encoding="utf-8")
     verify_chain(read_jsonl(target))
     return {"restored":True,"record_count":len(rows),"head_hash":check["head_hash"]}
+
+
+def read_registry(path: str | Path) -> list[dict[str, Any]]:
+    """Read the canonical event stream and verify its complete hash chain."""
+    rows = read_jsonl(path)
+    verify_chain(rows)
+    return rows
+
+
+def load_gsc_artifact_bundle(directory: str | Path, expected_repository: str) -> dict[str, Any]:
+    """Compatibility entry point retained for callers using the earlier adapter name."""
+    return inspect_gsc_bundle(directory, expected_repository)

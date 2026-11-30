@@ -1,0 +1,33 @@
+name: DOSA Governance Supervisor MVP
+
+on:
+  push:
+    branches:
+      - feature/dosa-governance-supervisor-v0.1
+    paths:
+      - "prototype/dosa-governance-supervisor/**"
+      - ".github/workflows/dosa-governance-supervisor.yml"
+  pull_request:
+    paths:
+      - "prototype/dosa-governance-supervisor/**"
+      - ".github/workflows/dosa-governance-supervisor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: prototype/dosa-governance-supervisor
+        run: python -m unittest discover -s prototype/dosa-governance-supervisor/tests -v
