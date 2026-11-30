@@ -1,5 +1,5 @@
 {
-  "glossary_version": "0.4.0",
+  "glossary_version": "0.5.0",
   "project": "MSEI",
   "sort_methods": [
     "acronym",
@@ -372,6 +372,66 @@
       "workflow_stage": "verification",
       "aliases": [
         "حذف کاذب"
+      ]
+    },
+    {
+      "id": "Event-Ledger",
+      "term_en": "Event Ledger",
+      "acronym": "",
+      "term_fa": "دفتر ثبت رویداد",
+      "definition_fa": "توالی ثبت‌شده رویدادهای تغییر که هر رکورد به رکورد قبلی با هش رمزنگارانه متصل می‌شود.",
+      "category": "audit",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "دفتر رویدادها"
+      ]
+    },
+    {
+      "id": "Hash-Chain",
+      "term_en": "Hash Chain",
+      "acronym": "",
+      "term_fa": "زنجیره هش",
+      "definition_fa": "ساختاری که هش هر رکورد را به هش رکورد پیشین پیوند می‌دهد تا تغییر در زنجیره قابل تشخیص شود؛ به‌تنهایی امضای دیجیتال یا ذخیره‌سازی تغییرناپذیر نیست.",
+      "category": "security",
+      "workflow_stage": "audit",
+      "aliases": [
+        "زنجیره درهم‌سازی"
+      ]
+    },
+    {
+      "id": "Owner-Decision-Card",
+      "term_en": "Owner Decision Card",
+      "acronym": "ODC",
+      "term_fa": "کارت تصمیم مالک",
+      "definition_fa": "گزارش فشرده یک استثنا همراه با شدت، شواهد، پیامد، گزینه‌های واکنش و مرز اختیار مالک.",
+      "category": "governance",
+      "workflow_stage": "decision",
+      "aliases": [
+        "کارت تصمیم"
+      ]
+    },
+    {
+      "id": "Exception-Alert",
+      "term_en": "Exception Alert",
+      "acronym": "",
+      "term_fa": "هشدار استثنا",
+      "definition_fa": "اعلان مبتنی بر قاعده درباره رویدادی که از وضعیت مورد انتظار خارج شده و به توجه یا تصمیم مالک نیاز دارد.",
+      "category": "monitoring",
+      "workflow_stage": "monitoring",
+      "aliases": [
+        "هشدار مدیریتی"
+      ]
+    },
+    {
+      "id": "Baseline-Snapshot",
+      "term_en": "Baseline Snapshot",
+      "acronym": "",
+      "term_fa": "Snapshot مبنا",
+      "definition_fa": "اولین تصویر وضعیت معتبر در یک زنجیره نظارت که در نبود Snapshot قبلی برای شروع مقایسه استفاده می‌شود.",
+      "category": "data",
+      "workflow_stage": "collection",
+      "aliases": [
+        "خط مبنای وضعیت"
       ]
     }
   ]
