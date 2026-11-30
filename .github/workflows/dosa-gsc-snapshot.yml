@@ -1,6 +1,7 @@
 name: DOSA GSC Snapshot (read-only)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "feature/dosa-gsc-v0.1"
