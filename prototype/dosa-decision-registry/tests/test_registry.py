@@ -27,6 +27,11 @@ class RegistryV02Tests(unittest.TestCase):
             p=Path(d)/"events.jsonl"; append_event(p,sample_event())
             with self.assertRaisesRegex(ValueError,"Duplicate"): append_event(p,sample_event())
             self.assertTrue(verify_chain(read_registry(p))["valid"])
+    def test_reserved_metadata_cannot_be_injected(self):
+        with tempfile.TemporaryDirectory() as d:
+            event=sample_event(); event["sequence"]=99
+            with self.assertRaisesRegex(ValueError,"reserved"):
+                append_event(Path(d)/"events.jsonl",event)
     def test_tampering_detected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"events.jsonl"; append_event(p,sample_event())
