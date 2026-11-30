@@ -1,0 +1,60 @@
+{
+  "manifest_id": "DGS-IA-EVIDENCE-MANIFEST-v0.1",
+  "repository": "FreeFarOrg/MSEI-Pilot",
+  "pull_request": 6,
+  "review_target": {
+    "head_sha": "7f2cfbca06e261cdb9a5a1fa1814701715d899c6",
+    "base_branch": "feature/dosa-decision-registry-v0.2",
+    "base_sha": "51aff84438a695fe03dfcf4d52cede26dc8cf2f2"
+  },
+  "constitution": {
+    "id": "MSEI-DOSA-GOV-001",
+    "version": "0.1.0",
+    "source_commit": "3337bb3860c9da400b062377b1fdd8fd5bd05fee",
+    "content_blob_sha": "42ab6a0dbe4c9a65f9b6e83fcf18c16192fc2c72",
+    "ratification_event_id": "DOSA-CONST-RATIFY-2026-11-30-001",
+    "ratification_record_sha256": "e37c4fb17a3d71131a3552a48a5ea9e8e756bb13fc14f4fd50bc89141941a5d3",
+    "ratification_event_path": "prototype/dosa-decision-registry/data/events.jsonl",
+    "note": "Owner approval was explicit in the ChatGPT project conversation. This is not a cryptographic signature or independent identity proof."
+  },
+  "workflows": [
+    {
+      "name": "DOSA Governance Supervisor MVP",
+      "run_id": 46494249639,
+      "commit_sha": "7e952a902b4491053335388b31abbfcfe13f7de2",
+      "conclusion": "success",
+      "url": "https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249639"
+    },
+    {
+      "name": "DOSA Decision Registry validation",
+      "run_id": 46494249926,
+      "commit_sha": "7e952a902b4491053335388b31abbfcfe13f7de2",
+      "conclusion": "success",
+      "url": "https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46494249926"
+    }
+  ],
+  "review_state": {
+    "pull_request_draft": true,
+    "merged": false,
+    "review_submissions_at_package_creation": 0,
+    "inline_review_threads_at_package_creation": 0
+  },
+  "evidence_files": [
+    "docs/governance/DOSA-Governance-Constitution-v0.1.md",
+    "prototype/dosa-governance-supervisor/dgs/policy.py",
+    "prototype/dosa-governance-supervisor/dgs/registry_adapter.py",
+    "prototype/dosa-governance-supervisor/dgs/report.py",
+    "prototype/dosa-governance-supervisor/tests/test_policy.py",
+    "prototype/dosa-decision-registry/registry.py",
+    "prototype/dosa-decision-registry/schemas/decision-event.schema.json",
+    "prototype/dosa-decision-registry/data/events.jsonl",
+    ".github/workflows/dosa-governance-supervisor.yml",
+    ".github/workflows/dosa-decision-registry.yml"
+  ],
+  "package_commit": "164693162820ec5ba7219557851761446e60a628",
+  "limitations": [
+    "Workflow results are for code/schema commit 7e952a902b4491053335388b31abbfcfe13f7de2; documentation-only changes followed.",
+    "This manifest does not prove the event hash-chain is valid; the independent reviewer must recompute it.",
+    "This manifest is not a digital signature, trusted timestamp, or independent audit attestation."
+  ]
+}
