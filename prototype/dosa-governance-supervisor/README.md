@@ -1,8 +1,12 @@
 # DOSA Governance Supervisor — MVP v0.1
 
 **Status:** Experimental, read-only pilot  
-**Constitution:** MSEI-DOSA-GOV-001 v0.1.0 (proposed; not ratified)  
+**Constitution:** MSEI-DOSA-GOV-001 v0.1.0 (ratified by Human Owner; source commit `3337bb3860c9da400b062377b1fdd8fd5bd05fee`; ratification event `DOSA-CONST-RATIFY-2026-11-30-001` recorded in the PR branch)  
 **Runtime:** Python 3.11+; standard library only
+
+## Ratification
+
+The Human Owner explicitly ratified the exact Constitution content identified by source commit `3337bb3860c9da400b062377b1fdd8fd5bd05fee` and content blob `42ab6a0dbe4c9a65f9b6e83fcf18c16192fc2c72`. The corresponding `approve` event is recorded in `prototype/dosa-decision-registry/data/events.jsonl` on this PR branch, with a verified SHA-256 record hash. The event records policy ratification only; it does not authorize PR merge, enable branch protection, grant agent write privileges, or certify production readiness.
 
 ## Scope
 
