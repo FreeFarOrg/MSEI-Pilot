@@ -9,7 +9,7 @@
     "event_id": {"type": "string", "minLength": 1},
     "decision_id": {"type": "string", "minLength": 1},
     "actor": {"enum": ["owner", "system"]},
-    "action": {"enum": ["approve", "reject", "defer", "request_evidence", "escalate", "acknowledge", "expire"]},
+    "action": {"enum": ["approve", "reject", "defer", "request_evidence", "request_revision", "escalate", "acknowledge", "expire"]},
     "occurred_at": {"type": "string", "format": "date-time"},
     "reason": {"type": "string"},
     "selected_option": {"type": "string"},
@@ -29,7 +29,7 @@
       "then": {"required": ["new_response_due_at"]}
     },
     {
-      "if": {"properties": {"action": {"enum": ["reject", "request_evidence"]}}},
+      "if": {"properties": {"action": {"enum": ["reject", "request_evidence", "request_revision"]}}},
       "then": {"required": ["reason"], "properties": {"reason": {"minLength": 1}}}
     }
   ]
