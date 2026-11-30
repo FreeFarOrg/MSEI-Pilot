@@ -7,10 +7,12 @@ on:
       - "feature/dosa-gsc-v0.2"
     paths:
       - "prototype/dosa-gsc/**"
+      - "prototype/dosa-owner-console/**"
       - ".github/workflows/dosa-gsc-snapshot.yml"
   pull_request:
     paths:
       - "prototype/dosa-gsc/**"
+      - "prototype/dosa-owner-console/**"
       - ".github/workflows/dosa-gsc-snapshot.yml"
 
 permissions:
