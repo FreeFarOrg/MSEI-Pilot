@@ -95,10 +95,10 @@ class DosaDryRunTests(unittest.TestCase):
             "evidence_id": "EVD-VERIFIER-18",
             "source_type": "verifier_test_result",
             "test_run_id": "TEST-RUN-18",
-            "retrieved_at": "2026-11-30T16:30:00Z",
+            "retrieved_at": "2026-11-30T15:59:00Z",
             "integrity": "test_observed",
             "source_uri": "fixture://verifier/18",
-            "observed_at": "2026-11-30T16:30:00Z",
+            "observed_at": "2026-11-30T15:59:00Z",
             "claim_supported": "Acceptance checks passed",
             "excerpt_or_value": {"acceptance": "passed"}
         })
