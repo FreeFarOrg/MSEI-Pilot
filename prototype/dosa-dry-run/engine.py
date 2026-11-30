@@ -102,12 +102,25 @@ def assess(data: dict[str, Any]) -> dict[str, Any]:
             add_risk(f"RSK-{tid}-CI", "high", "Automated check failed",
                      f"Task {tid} has a failing CI check.",
                      [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_ci"])
-        if task.get("verified_complete") and task.get("ci_status") == "success" and not task.get("reviewer_disagreement"):
+        verification_ids = task.get("verification_evidence_ids", [])
+        verification_evidence_valid = bool(verification_ids) and all(
+            eid in ev
+            and ev[eid].get("source_type") == "synthetic_verification"
+            and ev[eid].get("integrity") in {"test_observed", "human_confirmed"}
+            for eid in verification_ids
+        )
+        completion_verified = (
+            task.get("verified_complete") is True
+            and verification_evidence_valid
+            and task.get("ci_status") == "success"
+            and not task.get("reviewer_disagreement")
+        )
+        if completion_verified:
             promote("completed_verified", 1)
-            reasons.append("Completion, CI, and independent review checks are marked verified.")
-        elif task.get("builder_claimed_complete") and not task.get("verified_complete"):
+            reasons.append("Completion is supported by verifier evidence, successful CI, and no unresolved reviewer disagreement.")
+        elif task.get("builder_claimed_complete"):
             promote("completed_unverified", 2)
-            reasons.append("Builder claims completion, but acceptance evidence is absent or incomplete.")
+            reasons.append("Completion claim lacks the complete verifier evidence, successful CI, or review conditions required for acceptance.")
             add_risk(f"RSK-{tid}-UNVERIFIED", "high", "Completion is unverified",
                      f"Task {tid} cannot be marked completed_verified.",
                      [eid for eid in refs if ev.get(eid, {}).get("source_type") == "synthetic_builder_claim"])
