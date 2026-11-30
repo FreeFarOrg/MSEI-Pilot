@@ -70,17 +70,17 @@ const alerts=[
  {alert_id:"DOSA-DEMO-002",rule_id:"WORKFLOW_FAILED",severity:"high",title:"اجرای گردش‌کار ناموفق",summary:"یک اجرای آزمایشی Actions با نتیجه failure ثبت شده است. علت خطا و اثر آن بر خروجی باید مشخص شود.",event_id:"EV-DEMO-002",evidence:{source:"GitHub Actions (synthetic)",observed_at:"2026-11-30T10:15:00Z",resource_id:"workflow-run/88421",before:{conclusion:"success"},after:{status:"completed",conclusion:"failure"}},decision_required:true},
  {alert_id:"DOSA-DEMO-003",rule_id:"PR_READY_FOR_REVIEW",severity:"medium",title:"درخواست ادغام آماده بازبینی",summary:"یک PR از حالت Draft خارج شده است. لازم است بازبین مستقل و دامنه بررسی مشخص شوند.",event_id:"EV-DEMO-003",evidence:{source:"GitHub Pull Requests (synthetic)",observed_at:"2026-11-30T11:20:00Z",resource_id:"pull/17",before:{draft:true},after:{draft:false,state:"open"}},decision_required:true}
 ];
-const states={};let selected=null;const events=[];
+const states={};let selected=null;const events=[];\nconst terminalStates=["acknowledged","approved","rejected","expired"];\nconst activeStates=["pending_owner","deferred","evidence_requested","revision_requested","escalated"];
 const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 const labels={pending_owner:"در انتظار مالک",acknowledged:"مشاهده ثبت شد",evidence_requested:"درخواست شواهد",revision_requested:"درخواست اصلاح",deferred:"به تعویق افتاد",escalated:"ارجاع شد",approved:"تأیید بررسی ثبت شد",rejected:"رد شد",expired:"منقضی شد"};
 const severity={critical:"بحرانی",high:"بالا",medium:"متوسط",low:"پایین"};
 alerts.forEach(a=>states[a.alert_id]={decision_id:"DEC-"+a.alert_id,decision_state:"pending_owner",created_at:new Date().toISOString(),response_due_at:new Date(Date.now()+86400000).toISOString(),expires_at:new Date(Date.now()+7*86400000).toISOString(),owner_response:null,execution_authorized:false});
 function render(){
  const filter=document.getElementById("filter").value;
- const list=alerts.filter(a=>filter==="all"||(filter==="pending"&&states[a.alert_id].decision_state==="pending_owner")||(filter==="decided"&&states[a.alert_id].decision_state!=="pending_owner")||filter===a.severity);
- document.getElementById("cards").innerHTML=list.map(a=>{const s=states[a.alert_id];return '<article class="card '+(selected===a.alert_id?'selected':'')+'" data-id="'+a.alert_id+'"><div class="cardtop"><span class="sev '+a.severity+'">'+severity[a.severity]+'</span><span class="muted">'+labels[s.decision_state]+'</span></div><h3>'+a.title+'</h3><div class="muted">'+a.rule_id+' · '+a.alert_id+'</div></article>'}).join("")||'<p class="muted">موردی در این فیلتر وجود ندارد.</p>';
+ const list=alerts.filter(a=>filter==="all"||(filter==="pending"&&activeStates.includes(states[a.alert_id].decision_state))||(filter==="decided"&&terminalStates.includes(states[a.alert_id].decision_state))||filter===a.severity);
+ document.getElementById("cards").innerHTML=list.map(a=>{const s=states[a.alert_id];return '<article class="card '+(selected===a.alert_id?'selected':'')+'" data-id="'+a.alert_id+'"><div class="cardtop"><span class="sev '+a.severity+'">'+severity[a.severity]+'</span><span class="muted">'+labels[s.decision_state]+(activeStates.includes(s.decision_state)&&Date.now()>new Date(s.response_due_at)?' · مهلت پاسخ گذشته':'')+'</span></div><h3>'+a.title+'</h3><div class="muted">'+a.rule_id+' · '+a.alert_id+'</div></article>'}).join("")||'<p class="muted">موردی در این فیلتر وجود ندارد.</p>';
  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>selectAlert(el.dataset.id)));
- const pending=Object.values(states).filter(s=>s.decision_state==="pending_owner").length;
+ const pending=Object.values(states).filter(s=>activeStates.includes(s.decision_state)).length;
  document.getElementById("m-total").textContent=fa(alerts.length);
  document.getElementById("m-critical").textContent=fa(alerts.filter(a=>["critical","high"].includes(a.severity)).length);
  document.getElementById("m-pending").textContent=fa(pending);
@@ -96,7 +96,7 @@ function showDetail(id){
  document.getElementById("d-summary").textContent=a.summary;
  document.getElementById("d-evidence").textContent=JSON.stringify(a.evidence,null,2);
  document.getElementById("state-note").textContent="وضعیت: "+labels[s.decision_state]+" | مهلت پاسخ: "+s.response_due_at+" | اختیار اجرای فنی: خیر";
- const terminal=["acknowledged","approved","rejected","expired"].includes(s.decision_state);
+ const terminal=terminalStates.includes(s.decision_state);
  document.getElementById("submit").disabled=terminal;
 }
 document.getElementById("action").addEventListener("change",e=>{document.getElementById("defer-wrap").hidden=e.target.value!=="defer"});
