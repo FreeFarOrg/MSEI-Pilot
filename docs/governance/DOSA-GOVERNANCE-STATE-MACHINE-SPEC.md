@@ -142,7 +142,7 @@ The engine MUST compare the supplied expected state with the authoritative curre
 | PENDING_APPROVAL | PASS | All gate criteria satisfied; required approval is valid and subject-bound | Gate-specific approval authority |
 | PENDING_APPROVAL | FAIL | Authorized approver rejects passage with rationale | Gate-specific approval authority |
 | Any non-terminal active state | BLOCKED | A blocking dependency, security hold, evidence defect, or explicit stop is recorded | Policy engine may enforce a block; authorized authority may impose a hold |
-| BLOCKED | IN_PROGRESS | Every blocking condition resolved and resolution evidence verified | Gate owner plus any authority required by the blocking policy |
+| BLOCKED | `blocked_from_state` (or an explicitly policy-authorized recovery state) | Every blocking condition resolved; resolution evidence verified; the target recovery state is allowed for this gate type | Gate owner plus any authority required by the blocking policy |
 | FAIL | IN_PROGRESS | Remediation plan accepted; new attempt/version established | Gate owner; additional approval if policy requires |
 | NOT_VERIFIABLE | IN_PROGRESS | Evidence gap has an approved recovery plan and new evidence collection is authorized | Gate owner / designated authority |
 | Any eligible state | SUPERSEDED | Replacement gate instance is created and linked; reason and successor recorded | Gate owner and policy-defined authority |
@@ -152,7 +152,7 @@ No other transition is permitted unless a later, reviewed policy version explici
 The matrix requires the following clarifications for implementation:
 
 - `PENDING_REVIEW → PENDING_APPROVAL` is eligible only after an attributable review disposition has been recorded. The reviewer may recommend approval, but this does not replace the gate-specific final approver.
-- `BLOCKED` MUST retain `blocked_from_state`, the blocking condition IDs, and the event that imposed the hold. Resumption returns to the recorded pre-block state (or another explicitly allowed recovery state), not automatically to `IN_PROGRESS` in every case.
+- `BLOCKED` MUST retain `blocked_from_state`, the blocking condition IDs, and the event that imposed the hold. Resumption targets the recorded pre-block state by default; a different recovery state (including `IN_PROGRESS`) is permitted only when the gate-type policy explicitly allow-lists it and the required authority approves it.
 - `FAIL → IN_PROGRESS` starts a new `attempt_id` under the same gate definition or a linked successor instance. The failed attempt and its decision remain immutable.
 - `SUPERSEDED` creates a successor relationship. A terminal `PASS` is not overwritten or transitioned; its decision validity is handled through the separate validity dimension above.
 
