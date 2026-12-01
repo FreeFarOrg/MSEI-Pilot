@@ -1,7 +1,7 @@
 # DOSA Governance State Machine — Architecture Specification
 
 **Document ID:** MSEI-DOSA-GSM-001  
-**Version:** 0.1.1  
+**Version:** 0.1.2  
 **Status:** Draft architecture specification; not approved for implementation or runtime enforcement  
 **Decision basis:** Human Owner acceptance of the future State Machine direction recorded in PR #10, comment #7327095279  
 **Related control:** MSEI-GATE-LEDGER-001 v0.1 / v0.1.1  
@@ -376,6 +376,7 @@ No technology choice is mandated here unless required by the existing MSEI repos
 |---|---|---|---|
 | 2026-12-02 | 0.1 | Initial design-only State Machine architecture specification | Draft; independent review pending |
 | 2026-12-02 | 0.1.1 | Clarified decision validity as a separate dimension; defined blocked-state recovery and retry-attempt linkage; added durable event/outbox sequencing, external-action reconciliation, and immediate pre-execution revalidation | Draft; no implementation or enforcement approval |
+| 2026-12-02 | 0.1.2 | Aligned the BLOCKED transition target with `blocked_from_state`; alternative recovery states require explicit policy allow-listing and authority | Draft; no implementation or enforcement approval |
 
 ## 17. Governance boundary
 
