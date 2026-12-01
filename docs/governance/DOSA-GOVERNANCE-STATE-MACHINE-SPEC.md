@@ -99,6 +99,20 @@ The initial state vocabulary reuses the Gate Ledger:
 
 A `PASS` is subject-bound, not universal or permanent. A material change to the subject, policy, evidence, or relevant dependency can invalidate reliance on that passage. Invalidation must be recorded as a new event; the original decision is never deleted.
 
+### Gate state versus decision validity
+
+The gate lifecycle state and the validity of a previously issued decision MUST be modelled as separate dimensions. This avoids silently rewriting a terminal `PASS` while still allowing downstream controls to stop relying on it.
+
+The initial `decision_validity` vocabulary is:
+
+- `VALID` — the decision remains usable within its exact scope.
+- `SUSPENDED` — reliance is temporarily prohibited pending investigation or evidence refresh.
+- `INVALIDATED` — the decision is no longer usable because a material subject, policy, evidence, or dependency condition changed.
+- `EXPIRED` — the decision exceeded its approved validity/freshness period.
+- `REVOKED` — the issuing authority or a competent authority explicitly withdrew the decision or underlying grant.
+
+A decision-validity change is an append-only event linked to the original decision. It does not erase or rewrite the historical gate state. Any dependent gate MUST re-evaluate its own preconditions before relying on a decision whose validity is not `VALID`.
+
 ## 6. Transition contract
 
 Every transition request MUST contain:
@@ -133,7 +147,14 @@ The engine MUST compare the supplied expected state with the authoritative curre
 | NOT_VERIFIABLE | IN_PROGRESS | Evidence gap has an approved recovery plan and new evidence collection is authorized | Gate owner / designated authority |
 | Any eligible state | SUPERSEDED | Replacement gate instance is created and linked; reason and successor recorded | Gate owner and policy-defined authority |
 
-No other transition is permitted unless a later, reviewed policy version explicitly adds it. `PASS` and `SUPERSEDED` are terminal for the specific gate instance. A new review after material change should normally create a new gate attempt or a formally reopened instance with full audit linkage; it must not silently overwrite the earlier PASS.
+No other transition is permitted unless a later, reviewed policy version explicitly adds it. `PASS` and `SUPERSEDED` are terminal for the specific gate instance. A new review after material change should normally create a new gate attempt or a formally linked successor instance; it must not silently overwrite the earlier PASS.
+
+The matrix requires the following clarifications for implementation:
+
+- `PENDING_REVIEW → PENDING_APPROVAL` is eligible only after an attributable review disposition has been recorded. The reviewer may recommend approval, but this does not replace the gate-specific final approver.
+- `BLOCKED` MUST retain `blocked_from_state`, the blocking condition IDs, and the event that imposed the hold. Resumption returns to the recorded pre-block state (or another explicitly allowed recovery state), not automatically to `IN_PROGRESS` in every case.
+- `FAIL → IN_PROGRESS` starts a new `attempt_id` under the same gate definition or a linked successor instance. The failed attempt and its decision remain immutable.
+- `SUPERSEDED` creates a successor relationship. A terminal `PASS` is not overwritten or transitioned; its decision validity is handled through the separate validity dimension above.
 
 ## 7. Preconditions and dependency evaluation
 
@@ -221,6 +242,12 @@ Every transition attempt, including denied attempts, MUST produce an auditable e
 
 The event store SHOULD use tamper-evident chaining or an equivalent integrity mechanism, protected backups, access controls, and independent verification. Hash chaining alone MUST NOT be represented as proof against a privileged administrator rewriting the entire store.
 
+### Event durability and external side effects
+
+A state transition and its decision event MUST be committed atomically within the governance data boundary, or the transition MUST be rejected. An external action (such as a GitHub mutation, merge, or deployment) MUST NOT be executed before the authorization decision and its audit event are durably recorded.
+
+Where an approved transition requests an external action, use a durable operation/outbox record containing the action ID, exact target, authorization reference, idempotency key, expiry, and pre-flight requirements. A separate executor consumes that record, revalidates the authorization and target immediately before execution, and records the external result. The executor MUST NOT infer permission from a gate state alone. If the external system times out or returns an ambiguous result, the operation enters reconciliation; it must not be blindly repeated.
+
 ## 11. Integration architecture
 
 The future engine SHOULD be decomposed into clear boundaries:
@@ -252,6 +279,8 @@ The engine MUST deny state-changing operations when:
 - An audit event cannot be durably recorded.
 
 Retries MUST be idempotent. A repeated request with the same idempotency key must not create duplicate state transitions or duplicate external actions. The system must not execute a merge or deployment merely because a transition request was accepted; execution is a separate capability with its own authorization and immediate pre-flight checks.
+
+The implementation MUST also defend against time-of-check/time-of-use races: immediately before execution, the executor rechecks the exact head/base/target identifiers, current gate decision validity, approval expiry/revocation, applicable upstream gates, active holds, and the operation's idempotency/reconciliation state. Any mismatch denies execution and records a new event.
 
 Emergency override, if ever permitted, must be separately designed, human-authorized, narrowly scoped, time-limited, justified, logged, and independently reviewed. There is no implicit break-glass path in this specification.
 
@@ -307,6 +336,9 @@ Each phase requires its own entry/exit criteria and approval record. Passing a p
 This specification is ready for implementation planning only when reviewers confirm that:
 
 - State semantics and terminal-state behavior are unambiguous.
+- Gate lifecycle state is distinct from decision validity, including suspension, invalidation, expiry, and revocation.
+- A blocked gate retains its prior state and can resume only through an explicitly permitted recovery transition.
+- A failed attempt can be retried without erasing its previous decision history.
 - Every permitted transition has preconditions and an authority assignment.
 - Unknown transitions are denied.
 - Human-only decisions cannot be performed by agents.
@@ -314,6 +346,8 @@ This specification is ready for implementation planning only when reviewers conf
 - Non-transitive gate dependencies are enforced.
 - Denied attempts are auditable.
 - Idempotency and stale-state concurrency are addressed.
+- State/event durability is guaranteed before external side effects, and ambiguous external outcomes enter reconciliation.
+- Execution adapters revalidate authorization and target identity immediately before acting.
 - Evidence failure, identity failure, policy failure, and audit-store failure all fail closed.
 - The Markdown ledger remains the canonical human-readable record during migration.
 - Shadow mode precedes any runtime enforcement.
