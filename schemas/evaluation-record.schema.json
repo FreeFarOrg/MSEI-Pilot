@@ -321,6 +321,50 @@
     },
     "owner_decision_ref": {
       "type": "string"
+    },
+    "other_evaluators": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evaluator_id",
+          "evaluator_type",
+          "development_chain_relationship"
+        ],
+        "properties": {
+          "evaluator_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evaluator_type": {
+            "enum": [
+              "human",
+              "internal_ai_agent",
+              "external_ai",
+              "external_organization",
+              "automated_ci",
+              "other"
+            ]
+          },
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "development_chain_relationship": {
+            "enum": [
+              "implementation_author",
+              "same_delivery_team",
+              "separate_internal_role",
+              "external",
+              "unknown"
+            ]
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -361,6 +405,18 @@
               "evidence_access_independence",
               "decision_independence"
             ]
+          },
+          "evidence_reviewed": {
+            "contains": {
+              "properties": {
+                "access_mode": {
+                  "const": "directly_inspected"
+                }
+              },
+              "required": [
+                "access_mode"
+              ]
+            }
           }
         }
       }
@@ -401,6 +457,23 @@
             }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evaluation_class": {
+            "const": "E2"
+          }
+        },
+        "required": [
+          "evaluation_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "other_evaluators"
+        ]
       }
     },
     {
