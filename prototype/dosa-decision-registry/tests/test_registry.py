@@ -132,25 +132,33 @@ class RegistryTests(unittest.TestCase):
                 append_event(fixed_path, fixed_event)
             self.assertFalse(fixed_path.exists())
 
-    def test_returned_event_mutation_does_not_change_persisted_bytes(self):
+    def test_n01_t08_post_append_returned_object_mutation_isolation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
             returned = append_event(path, sample_event())
             persisted_before = path.read_bytes()
             original_hash = returned["record_hash"]
 
-            # The returned Python object is caller-owned after append. Mutating it
-            # must not mutate the already-persisted JSONL record.
+            # append_event persists the JSONL record before returning this object.
+            # N01-T08 therefore tests caller mutation after append has completed.
             returned["sequence"] = 999
             returned["registry_version"] = "99.99.99"
-            returned["record_hash"] = "f" * 64
+            returned["previous_hash"] = "f" * 64
+            returned["record_hash"] = "e" * 64
             returned["reason"] = "mutated after append"
+            returned["source"]["ref"] = "mutated-after-append"
+            returned["actor"]["role"] = "forged-after-append"
+            returned["scope"]["effect"] = "mutated-after-append"
 
             self.assertEqual(persisted_before, path.read_bytes())
             persisted = read_registry(path)
             self.assertEqual(1, persisted[0]["sequence"])
             self.assertEqual("0.2.0", persisted[0]["registry_version"])
+            self.assertEqual(GENESIS_HASH, persisted[0]["previous_hash"])
             self.assertEqual(original_hash, persisted[0]["record_hash"])
+            self.assertEqual("fixture:synthetic", persisted[0]["source"]["ref"])
+            self.assertEqual("owner", persisted[0]["actor"]["role"])
+            self.assertEqual("acknowledgement-only", persisted[0]["scope"]["effect"])
             self.assertTrue(verify_chain(persisted)["valid"])
 
     def test_tampering_is_detected(self):

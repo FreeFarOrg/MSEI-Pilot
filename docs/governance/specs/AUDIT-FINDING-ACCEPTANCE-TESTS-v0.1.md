@@ -29,7 +29,14 @@ A PASS label without reproducible output is insufficient evidence.
 | N01-T05 | Reserved key supplied with null value | Reject |
 | N01-T06 | Valid payload without reserved keys | Append succeeds |
 | N01-T07 | Multiple valid appends | Sequence and previous-hash chain are contiguous |
-| N01-T08 | Caller attempts to mutate returned metadata before persistence | Persisted event remains valid and system-owned |
+| N01-T08 | After append_event returns, caller mutates the returned event object (including Registry metadata and nested payload fields) | Persisted JSONL bytes, Registry-generated metadata, and the verified hash chain remain unchanged |
+
+
+### N01-T08 clarification — persistence boundary
+
+The previous wording, “before persistence,” was inconsistent with the append_event API contract. The function constructs the Registry-owned envelope, serializes and appends the record to the JSONL file, and only then returns the in-memory event object. A caller therefore cannot mutate the returned object before that same call has persisted it.
+
+N01-T08 is consequently defined as a post-return mutation-isolation test: after append_event completes, the caller mutates the returned object. The persisted bytes, Registry-generated metadata, and hash chain must remain unchanged. This test does not claim protection against direct filesystem modification, concurrent writers, privileged storage access, or repository administrators rewriting history.
 
 ## 3. N-02 — JSONL boundary and encoding
 

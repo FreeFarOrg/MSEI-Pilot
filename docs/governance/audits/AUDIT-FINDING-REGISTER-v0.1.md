@@ -40,8 +40,15 @@ This markdown register is a temporary human-readable index. It is not a tamper-p
 ## N-01 acceptance still required
 
 - Independent verifier must obtain exact commit `3f26bbd9d463de2100e556ae04f6af95f0eb0b94` and evidence independently, reproduce selected tests, inspect the implementation and red/green proof, and record an attributable review result.
-- Review the scope of N01-T08 and confirm whether post-return object mutation is sufficient for the intended acceptance criterion or whether an additional persistence-boundary test is needed.
+- N01-T08 wording was corrected: append_event persists the record before returning the caller-owned object, so the valid test boundary is post-return mutation. A strengthened test mutates top-level Registry metadata and nested payload fields, then verifies persisted bytes and hash-chain integrity. Re-run CI and obtain independent verification against the updated test commit.
 - Record evidence provenance and owner decision if required.
+
+## N-01-T08 clarification record
+
+- Previous acceptance wording incorrectly said the caller mutates the returned object before persistence. This is impossible under the current synchronous append_event contract because persistence completes before the function returns.
+- Corrected scenario: caller mutates the returned object after append_event completes; persisted bytes, system-managed metadata, nested payload values, and hash-chain validity remain unchanged.
+- A strengthened regression test is included in the current remediation update. Its exact commit and CI result must be added after the new run completes.
+- This clarification narrows the claim to in-memory returned-object isolation. It does not claim protection against filesystem tampering, concurrent writers, privileged storage access, or history rewriting.
 
 ## N-02 and N-03
 
