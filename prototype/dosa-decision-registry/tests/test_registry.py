@@ -63,6 +63,43 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(verify_chain(records)["valid"])
             self.assertEqual(2, len(path.read_text(encoding="utf-8").splitlines()))
 
+    def test_system_managed_fields_cannot_be_injected(self):
+        reserved = {
+            "registry_version": "99.99.99",
+            "sequence": 999,
+            "previous_hash": "f" * 64,
+            "record_hash": "e" * 64,
+        }
+        for field, value in reserved.items():
+            with self.subTest(field=field):
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "events.jsonl"
+                    event = sample_event()
+                    event[field] = value
+                    with self.assertRaisesRegex(ValueError, "Reserved system-managed"):
+                        append_event(path, event)
+                    self.assertFalse(path.exists())
+
+    def test_null_system_managed_fields_cannot_be_injected(self):
+        for field in ("registry_version", "sequence", "previous_hash", "record_hash"):
+            with self.subTest(field=field):
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "events.jsonl"
+                    event = sample_event()
+                    event[field] = None
+                    with self.assertRaisesRegex(ValueError, "Reserved system-managed"):
+                        append_event(path, event)
+                    self.assertFalse(path.exists())
+
+    def test_valid_event_metadata_is_generated_by_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            row = append_event(path, sample_event())
+            self.assertEqual("0.2.0", row["registry_version"])
+            self.assertEqual(1, row["sequence"])
+            self.assertEqual(GENESIS_HASH, row["previous_hash"])
+            self.assertEqual(row["record_hash"], json.loads(path.read_text(encoding="utf-8"))["record_hash"])
+
     def test_tampering_is_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
