@@ -40,7 +40,7 @@ This markdown register is a temporary human-readable index. It is not a tamper-p
 ## N-01 acceptance still required
 
 - Independent verifier must obtain exact commit `3f26bbd9d463de2100e556ae04f6af95f0eb0b94` and evidence independently, reproduce selected tests, inspect the implementation and red/green proof, and record an attributable review result.
-- N01-T08 wording was corrected: append_event persists the record before returning the caller-owned object, so the valid test boundary is post-return mutation. A strengthened test mutates top-level Registry metadata and nested payload fields, then verifies persisted bytes and hash-chain integrity. CI run #46709756023 passed 12/12 tests and schema validation against exact commit 9cd36fb3bf488ae50d679a33295682110b1ea348. Independent verification remains pending.
+- N01-T08 wording was corrected: append_event persists the record before returning the caller-owned object, so the valid test boundary is post-return mutation. The strengthened test mutates top-level Registry metadata and nested payload fields, then verifies persisted bytes and hash-chain integrity. The baseline differential test was made archive-reproducible by vendoring the exact pre-fix Registry source; it no longer requires Git history or git show. CI run #46724328785 passed 12/12 tests and validated the non-empty data/events.jsonl against the schema on exact commit de79b419fd18365f571b0590b9bab9b219390780. Independent verification remains pending.
 - Record evidence provenance and owner decision if required.
 
 ## N-01-T08 clarification record
@@ -69,3 +69,12 @@ No implementation changes have been made for these findings. They remain open. N
 - Earlier failed attempt caused by shallow checkout: [#46696439885](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46696439885)
 - The branch includes the original N-01 implementation and test commits plus supplemental regression tests and full-history CI checkout.
 - CI green is test evidence only; it is not independent verification, authorization to merge, or production-readiness certification.
+
+
+## Latest self-contained auditor bundle
+
+- Exact source/test commit: `de79b419fd18365f571b0590b9bab9b219390780`.
+- Full Registry source, complete test source, pre-fix fixture and provenance, JSON Schema, event data and selected CI log evidence are embedded in [N-01 Auditor Evidence Bundle v0.3](N-01-AUDITOR-EVIDENCE-BUNDLE-v0.3.md).
+- CI run [#46724328785](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46724328785), job `142917982840`, succeeded: 12/12 tests and schema validation of the non-empty event data.
+- The differential test is now reproducible from the text bundle without Git history.
+- Developer/CI evidence only; independent execution and verdict remain pending.
