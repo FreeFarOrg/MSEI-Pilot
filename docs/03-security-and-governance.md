@@ -91,3 +91,16 @@ Do not report vulnerabilities through public Issues or public Pull Requests. Use
 ## 10. Verification status
 
 This document defines policy requirements. It does **not** prove that branch protection rules, required reviews, secret scanning, push protection, runner isolation, or private vulnerability reporting have been configured. Each control must be checked and recorded separately.
+
+
+## 11. Evaluation provenance and assurance claims
+
+All assurance claims made by Developer, Test, Reviewer, DOSA, or external auditors must comply with [EPIP v0.1](governance/EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md) and its [Evaluation Record Schema](../schemas/evaluation-record.schema.json).
+
+- Never present a developer's own test report as independent verification.
+- Never infer independence solely from different model/provider names or multiple agent opinions.
+- Bind code evaluations to an exact commit SHA and document the evidence actually inspected or executed.
+- Preserve limitations and use NOT_VERIFIABLE where access or evidence is insufficient.
+- Keep evaluation verdicts separate from approval, merge, deployment, privilege changes, and finding closure.
+
+EPIP v0.1 is proposed, not ratified. These requirements are a proposed governance extension until the Human Owner records ratification. Existing safety boundaries remain in force.
