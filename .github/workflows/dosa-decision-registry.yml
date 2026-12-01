@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - "feature/dosa-decision-registry-v0.1"
+      - "fix/registry-integrity-v0.1.1-pr6"
     paths:
       - "prototype/dosa-decision-registry/**"
       - ".github/workflows/dosa-decision-registry.yml"
