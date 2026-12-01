@@ -869,3 +869,235 @@ A provider/model name difference alone is not proof of independence. Do not clai
 ## 13. Governance boundary
 
 Retain `FIX_IMPLEMENTED_UNVERIFIED` until a credible independent report is received and reconciled. CI success does not authorize closure. PR #6 remains open, draft and unmerged. N-02/N-03 remain frozen.
+
+
+## 14. Full raw GitHub Actions job log
+
+The following is the complete decoded log returned for job `142917982840`. GitHub masks credentials as `***`.
+
+```text
+﻿2026-12-01T19:16:04.4404293Z Current runner version: '2.338.2'
+2026-12-01T19:16:04.4420772Z ##[group]Runner Image Provisioner
+2026-12-01T19:16:04.4421323Z Hosted Compute Agent
+2026-12-01T19:16:04.4421710Z Version: 20261111.635
+2026-12-01T19:16:04.4422121Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T19:16:04.4422536Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T19:16:04.4422959Z Worker ID: {f0562b4e-4af9-49e7-b74e-91d72a602d78}
+2026-12-01T19:16:04.4423361Z Region: westus3
+2026-12-01T19:16:04.4423668Z Cloud: Azure
+2026-12-01T19:16:04.4424052Z ##[endgroup]
+2026-12-01T19:16:04.4424810Z ##[group]Operating System
+2026-12-01T19:16:04.4425222Z Ubuntu
+2026-12-01T19:16:04.4425526Z 26.04.1
+2026-12-01T19:16:04.4425815Z LTS
+2026-12-01T19:16:04.4426210Z ##[endgroup]
+2026-12-01T19:16:04.4426530Z ##[group]Runner Image
+2026-12-01T19:16:04.4426893Z Image: ubuntu-26.04
+2026-12-01T19:16:04.4427227Z Version: 20261122.9.1
+2026-12-01T19:16:04.4427960Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-01T19:16:04.4428809Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-01T19:16:04.4429357Z ##[endgroup]
+2026-12-01T19:16:04.4430001Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T19:16:04.4431652Z Contents: read
+2026-12-01T19:16:04.4432003Z Metadata: read
+2026-12-01T19:16:04.4432324Z ##[endgroup]
+2026-12-01T19:16:04.4433583Z Secret source: Actions
+2026-12-01T19:16:04.4434092Z Cache mode: write
+2026-12-01T19:16:04.4434563Z Prepare workflow directory
+2026-12-01T19:16:04.4628362Z Prepare all required actions
+2026-12-01T19:16:04.4670918Z Getting action download info
+2026-12-01T19:16:04.8866409Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-01T19:16:04.9624104Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-01T19:16:05.0949165Z Complete job name: validate
+2026-12-01T19:16:05.1438130Z ##[group]Run actions/checkout@v4
+2026-12-01T19:16:05.1438536Z with:
+2026-12-01T19:16:05.1438763Z   fetch-depth: 0
+2026-12-01T19:16:05.1439020Z   repository: FreeFarOrg/MSEI-Pilot
+2026-12-01T19:16:05.1441211Z   token: ***
+2026-12-01T19:16:05.1441442Z   ssh-strict: true
+2026-12-01T19:16:05.1441682Z   ssh-user: git
+2026-12-01T19:16:05.1441929Z   persist-credentials: true
+2026-12-01T19:16:05.1442192Z   clean: true
+2026-12-01T19:16:05.1442435Z   sparse-checkout-cone-mode: true
+2026-12-01T19:16:05.1442715Z   fetch-tags: false
+2026-12-01T19:16:05.1442955Z   show-progress: true
+2026-12-01T19:16:05.1443197Z   lfs: false
+2026-12-01T19:16:05.1443427Z   submodules: false
+2026-12-01T19:16:05.1443670Z   set-safe-directory: true
+2026-12-01T19:16:05.1443938Z   allow-unsafe-pr-checkout: false
+2026-12-01T19:16:05.1444285Z ##[endgroup]
+2026-12-01T19:16:05.2989889Z Syncing repository: FreeFarOrg/MSEI-Pilot
+2026-12-01T19:16:05.2991172Z ##[group]Getting Git version info
+2026-12-01T19:16:05.2991643Z Working directory is '/home/runner/work/MSEI-Pilot/MSEI-Pilot'
+2026-12-01T19:16:05.2992202Z [command]/usr/bin/git version
+2026-12-01T19:16:05.3006721Z git version 2.56.1
+2026-12-01T19:16:05.3018272Z ##[endgroup]
+2026-12-01T19:16:05.3028423Z Temporarily overriding HOME='/home/runner/work/_temp/647fa8df-7143-434f-b064-cffcf31ca18c' before making global git config changes
+2026-12-01T19:16:05.3029619Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T19:16:05.3031852Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MSEI-Pilot/MSEI-Pilot
+2026-12-01T19:16:05.3078496Z Deleting the contents of '/home/runner/work/MSEI-Pilot/MSEI-Pilot'
+2026-12-01T19:16:05.3081381Z ##[group]Initializing the repository
+2026-12-01T19:16:05.3084052Z [command]/usr/bin/git init /home/runner/work/MSEI-Pilot/MSEI-Pilot
+2026-12-01T19:16:05.3148936Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-01T19:16:05.3149790Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-01T19:16:05.3150821Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-01T19:16:05.3151214Z hint: call:
+2026-12-01T19:16:05.3151505Z hint:
+2026-12-01T19:16:05.3151834Z hint: 	git config --global init.defaultBranch <name>
+2026-12-01T19:16:05.3152156Z hint:
+2026-12-01T19:16:05.3152460Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-01T19:16:05.3153046Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-01T19:16:05.3153426Z hint:
+2026-12-01T19:16:05.3153708Z hint: 	git branch -m <name>
+2026-12-01T19:16:05.3154089Z hint:
+2026-12-01T19:16:05.3154597Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-01T19:16:05.3155487Z Initialized empty Git repository in /home/runner/work/MSEI-Pilot/MSEI-Pilot/.git/
+2026-12-01T19:16:05.3163097Z [command]/usr/bin/git remote add origin https://github.com/FreeFarOrg/MSEI-Pilot
+2026-12-01T19:16:05.3202812Z ##[endgroup]
+2026-12-01T19:16:05.3203538Z ##[group]Disabling automatic garbage collection
+2026-12-01T19:16:05.3206399Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-01T19:16:05.3240479Z ##[endgroup]
+2026-12-01T19:16:05.3241373Z ##[group]Setting up auth
+2026-12-01T19:16:05.3246271Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T19:16:05.3279141Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T19:16:05.3624665Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T19:16:05.3662870Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T19:16:05.3866217Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T19:16:05.3892171Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T19:16:05.4089908Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-01T19:16:05.4120841Z ##[endgroup]
+2026-12-01T19:16:05.4121486Z ##[group]Fetching the repository
+2026-12-01T19:16:05.4127500Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-01T19:16:06.1965298Z From https://github.com/FreeFarOrg/MSEI-Pilot
+2026-12-01T19:16:06.1966291Z  * [new branch]      bootstrap/msei-foundation -> origin/bootstrap/msei-foundation
+2026-12-01T19:16:06.1967414Z  * [new branch]      feature/dosa-decision-registry-v0.1 -> origin/feature/dosa-decision-registry-v0.1
+2026-12-01T19:16:06.1968610Z  * [new branch]      feature/dosa-decision-registry-v0.2 -> origin/feature/dosa-decision-registry-v0.2
+2026-12-01T19:16:06.1969644Z  * [new branch]      feature/dosa-dry-run-v0.1 -> origin/feature/dosa-dry-run-v0.1
+2026-12-01T19:16:06.1970930Z  * [new branch]      feature/dosa-governance-supervisor-v0.1 -> origin/feature/dosa-governance-supervisor-v0.1
+2026-12-01T19:16:06.1972020Z  * [new branch]      feature/dosa-gsc-v0.1 -> origin/feature/dosa-gsc-v0.1
+2026-12-01T19:16:06.1972924Z  * [new branch]      feature/dosa-gsc-v0.2 -> origin/feature/dosa-gsc-v0.2
+2026-12-01T19:16:06.1973912Z  * [new branch]      fix/registry-integrity-v0.1.1 -> origin/fix/registry-integrity-v0.1.1
+2026-12-01T19:16:06.1975060Z  * [new branch]      fix/registry-integrity-v0.1.1-pr6 -> origin/fix/registry-integrity-v0.1.1-pr6
+2026-12-01T19:16:06.1976021Z  * [new branch]      main                  -> origin/main
+2026-12-01T19:16:06.1977912Z [command]/usr/bin/git branch --list --remote origin/fix/registry-integrity-v0.1.1-pr6
+2026-12-01T19:16:06.2000200Z   origin/fix/registry-integrity-v0.1.1-pr6
+2026-12-01T19:16:06.2012283Z [command]/usr/bin/git rev-parse refs/remotes/origin/fix/registry-integrity-v0.1.1-pr6
+2026-12-01T19:16:06.2031868Z de79b419fd18365f571b0590b9bab9b219390780
+2026-12-01T19:16:06.2035576Z ##[endgroup]
+2026-12-01T19:16:06.2036097Z ##[group]Determining the checkout info
+2026-12-01T19:16:06.2036731Z ##[endgroup]
+2026-12-01T19:16:06.2040976Z [command]/usr/bin/git sparse-checkout disable
+2026-12-01T19:16:06.2085946Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-01T19:16:06.2111074Z ##[group]Checking out the ref
+2026-12-01T19:16:06.2114585Z [command]/usr/bin/git checkout --progress --force -B fix/registry-integrity-v0.1.1-pr6 refs/remotes/origin/fix/registry-integrity-v0.1.1-pr6
+2026-12-01T19:16:06.2187749Z Switched to a new branch 'fix/registry-integrity-v0.1.1-pr6'
+2026-12-01T19:16:06.2192232Z branch 'fix/registry-integrity-v0.1.1-pr6' set up to track 'origin/fix/registry-integrity-v0.1.1-pr6'.
+2026-12-01T19:16:06.2195714Z ##[endgroup]
+2026-12-01T19:16:06.2226852Z [command]/usr/bin/git log -1 --format=%H
+2026-12-01T19:16:06.2246131Z de79b419fd18365f571b0590b9bab9b219390780
+2026-12-01T19:16:06.2465149Z ##[group]Run actions/setup-python@v5
+2026-12-01T19:16:06.2465572Z with:
+2026-12-01T19:16:06.2465847Z   python-version: 3.12
+2026-12-01T19:16:06.2466184Z   check-latest: false
+2026-12-01T19:16:06.2471297Z   token: ***
+2026-12-01T19:16:06.2471583Z   update-environment: true
+2026-12-01T19:16:06.2471949Z   allow-prereleases: false
+2026-12-01T19:16:06.2472301Z   freethreaded: false
+2026-12-01T19:16:06.2472609Z ##[endgroup]
+2026-12-01T19:16:06.3287783Z ##[group]Installed versions
+2026-12-01T19:16:06.3353228Z (node:2177) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T19:16:06.3354859Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T19:16:06.3355572Z Successfully set up CPython (3.12.16)
+2026-12-01T19:16:06.3356221Z ##[endgroup]
+2026-12-01T19:16:06.3486773Z ##[group]Run python -m unittest discover -s tests -v
+2026-12-01T19:16:06.3487453Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-12-01T19:16:06.3524703Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:16:06.3592259Z env:
+2026-12-01T19:16:06.3593012Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.3594142Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-01T19:16:06.3595446Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.3596410Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.3597373Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.3598362Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-01T19:16:06.3599201Z ##[endgroup]
+2026-12-01T19:16:06.4773003Z test_append_and_verify_chain (test_registry.RegistryTests.test_append_and_verify_chain) ... ok
+2026-12-01T19:16:06.4776497Z test_duplicate_event_is_rejected (test_registry.RegistryTests.test_duplicate_event_is_rejected) ... ok
+2026-12-01T19:16:06.4778065Z test_empty_registry_is_valid_empty_stream (test_registry.RegistryTests.test_empty_registry_is_valid_empty_stream) ... ok
+2026-12-01T19:16:06.4784371Z test_gsc_import_is_read_only_and_checks_linkage (test_registry.RegistryTests.test_gsc_import_is_read_only_and_checks_linkage) ... ok
+2026-12-01T19:16:06.4789492Z test_gsc_import_rejects_mismatched_repository (test_registry.RegistryTests.test_gsc_import_rejects_mismatched_repository) ... ok
+2026-12-01T19:16:06.4791242Z test_malformed_action_is_rejected (test_registry.RegistryTests.test_malformed_action_is_rejected) ... ok
+2026-12-01T19:16:06.4815047Z test_n01_red_green_against_pre_fix_implementation (test_registry.RegistryTests.test_n01_red_green_against_pre_fix_implementation) ... ok
+2026-12-01T19:16:06.4818470Z test_n01_t08_post_append_returned_object_mutation_isolation (test_registry.RegistryTests.test_n01_t08_post_append_returned_object_mutation_isolation) ... ok
+2026-12-01T19:16:06.4822627Z test_null_system_managed_fields_cannot_be_injected (test_registry.RegistryTests.test_null_system_managed_fields_cannot_be_injected) ... ok
+2026-12-01T19:16:06.4826032Z test_system_managed_fields_cannot_be_injected (test_registry.RegistryTests.test_system_managed_fields_cannot_be_injected) ... ok
+2026-12-01T19:16:06.4831391Z test_tampering_is_detected (test_registry.RegistryTests.test_tampering_is_detected) ... ok
+2026-12-01T19:16:06.4834791Z test_valid_event_metadata_is_generated_by_registry (test_registry.RegistryTests.test_valid_event_metadata_is_generated_by_registry) ... ok
+2026-12-01T19:16:06.4835787Z 
+2026-12-01T19:16:06.4836020Z ----------------------------------------------------------------------
+2026-12-01T19:16:06.4836577Z Ran 12 tests in 0.007s
+2026-12-01T19:16:06.4836784Z 
+2026-12-01T19:16:06.4836880Z OK
+2026-12-01T19:16:06.4928948Z ##[group]Run python -m pip install jsonschema==4.23.0
+2026-12-01T19:16:06.4929539Z [36;1mpython -m pip install jsonschema==4.23.0[0m
+2026-12-01T19:16:06.4930038Z [36;1mif [ -s data/events.jsonl ]; then[0m
+2026-12-01T19:16:06.4930476Z [36;1m  python - <<'PY'[0m
+2026-12-01T19:16:06.4930995Z [36;1mimport json[0m
+2026-12-01T19:16:06.4931310Z [36;1mfrom pathlib import Path[0m
+2026-12-01T19:16:06.4931721Z [36;1mfrom jsonschema import validate[0m
+2026-12-01T19:16:06.4932408Z [36;1mschema=json.loads(Path("schemas/decision-event.schema.json").read_text())[0m
+2026-12-01T19:16:06.4933277Z [36;1mfor line in Path("data/events.jsonl").read_text().splitlines():[0m
+2026-12-01T19:16:06.4933881Z [36;1m    if line.strip():[0m
+2026-12-01T19:16:06.4934279Z [36;1m        validate(json.loads(line), schema)[0m
+2026-12-01T19:16:06.4934725Z [36;1mPY[0m
+2026-12-01T19:16:06.4934969Z [36;1mfi[0m
+2026-12-01T19:16:06.4961499Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:16:06.4961820Z env:
+2026-12-01T19:16:06.4962206Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.4962897Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-01T19:16:06.4963595Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.4964211Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.4964827Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-01T19:16:06.4965448Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-01T19:16:06.4965964Z ##[endgroup]
+2026-12-01T19:16:06.9643461Z Collecting jsonschema==4.23.0
+2026-12-01T19:16:07.0098448Z   Downloading jsonschema-4.23.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-01T19:16:07.0208425Z Collecting attrs>=22.2.0 (from jsonschema==4.23.0)
+2026-12-01T19:16:07.0303079Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-01T19:16:07.0396815Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.23.0)
+2026-12-01T19:16:07.0490726Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-01T19:16:07.0606242Z Collecting referencing>=0.28.4 (from jsonschema==4.23.0)
+2026-12-01T19:16:07.0701100Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-01T19:16:07.2221518Z Collecting rpds-py>=0.7.1 (from jsonschema==4.23.0)
+2026-12-01T19:16:07.2320560Z   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-01T19:16:07.2460262Z Collecting typing-extensions>=4.4.0 (from referencing>=0.28.4->jsonschema==4.23.0)
+2026-12-01T19:16:07.2556788Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-01T19:16:07.2680480Z Downloading jsonschema-4.23.0-py3-none-any.whl (88 kB)
+2026-12-01T19:16:07.2911691Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-01T19:16:07.3043919Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-01T19:16:07.3154545Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-01T19:16:07.3265315Z Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-01T19:16:07.3517540Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-01T19:16:07.3972958Z Installing collected packages: typing-extensions, rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+2026-12-01T19:16:07.5115003Z 
+2026-12-01T19:16:07.5122744Z Successfully installed attrs-26.1.0 jsonschema-4.23.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0
+2026-12-01T19:16:07.6401355Z Post job cleanup.
+2026-12-01T19:16:07.7121270Z (node:2214) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T19:16:07.7122112Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T19:16:07.7241642Z Post job cleanup.
+2026-12-01T19:16:07.7795756Z [command]/usr/bin/git version
+2026-12-01T19:16:07.7827336Z git version 2.56.1
+2026-12-01T19:16:07.7848431Z Temporarily overriding HOME='/home/runner/work/_temp/058db1d6-5318-4610-aa27-293561bfad39' before making global git config changes
+2026-12-01T19:16:07.7849224Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T19:16:07.7858064Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MSEI-Pilot/MSEI-Pilot
+2026-12-01T19:16:07.7888709Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T19:16:07.7911833Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T19:16:07.8150803Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T19:16:07.8171945Z http.https://github.com/.extraheader
+2026-12-01T19:16:07.8192193Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T19:16:07.8220409Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T19:16:07.8483822Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T19:16:07.8513417Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T19:16:07.8836412Z Cleaning up orphan processes
+2026-12-01T19:16:07.9075270Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+```
