@@ -100,6 +100,27 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(GENESIS_HASH, row["previous_hash"])
             self.assertEqual(row["record_hash"], json.loads(path.read_text(encoding="utf-8"))["record_hash"])
 
+    def test_returned_event_mutation_does_not_change_persisted_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            returned = append_event(path, sample_event())
+            persisted_before = path.read_bytes()
+            original_hash = returned["record_hash"]
+
+            # The returned Python object is caller-owned after append. Mutating it
+            # must not mutate the already-persisted JSONL record.
+            returned["sequence"] = 999
+            returned["registry_version"] = "99.99.99"
+            returned["record_hash"] = "f" * 64
+            returned["reason"] = "mutated after append"
+
+            self.assertEqual(persisted_before, path.read_bytes())
+            persisted = read_registry(path)
+            self.assertEqual(1, persisted[0]["sequence"])
+            self.assertEqual("0.2.0", persisted[0]["registry_version"])
+            self.assertEqual(original_hash, persisted[0]["record_hash"])
+            self.assertTrue(verify_chain(persisted)["valid"])
+
     def test_tampering_is_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
