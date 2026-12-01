@@ -78,3 +78,21 @@ No implementation changes have been made for these findings. They remain open. N
 - CI run [#46724328785](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46724328785), job `142917982840`, succeeded: 12/12 tests and schema validation of the non-empty event data.
 - The differential test is now reproducible from the text bundle without Git history.
 - Developer/CI evidence only; independent execution and verdict remain pending.
+
+
+## EPIP classification — N-01 external auditor response
+
+**Policy reference:** [EPIP v0.1](../EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md)  
+**Classification:** E0 — document-only / access-limited review  
+**Auditor verdict:** NOT_VERIFIABLE  
+**Finding lifecycle state:** FIX_IMPLEMENTED_UNVERIFIED (unchanged)
+
+The external auditor response available in the project states that the auditor could not retrieve or inspect the repository source, exact commits, complete test sources, Git history, or executable CI evidence. The auditor assessed only the supplied narrative/evidence description and correctly declined to verify implementation claims. Accordingly:
+
+- This response is useful as a documentary challenge and as confirmation of an access/evidence limitation; it is not an E3 independent evidence review or E4 independent execution audit.
+- The response does not establish a technical failure in the fix. It also does not verify the fix.
+- Developer-side CI evidence remains separate: run [#46724328785](https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46724328785) reports 12 tests passing and schema validation on exact source/test commit `de79b419fd18365f571b0590b9bab9b219390780`.
+- The auditor's stable identity, exact evaluation timestamp, and a complete machine-readable evaluation record have not been established in the material currently indexed here. Do not invent these fields; capture them if/when the auditor provides an attributable record.
+- E3 requires the auditor to inspect the exact source, tests, schema, data fixture, and CI evidence. E4 additionally requires independent execution and attributable raw output.
+
+No closure, merge, deployment, or production-readiness decision follows from this classification.
