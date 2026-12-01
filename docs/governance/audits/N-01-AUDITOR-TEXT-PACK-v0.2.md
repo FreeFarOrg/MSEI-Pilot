@@ -70,9 +70,18 @@ Previous tested code commit: 3f26bbd9d463de2100e556ae04f6af95f0eb0b94
 Previous successful CI: https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46696575566
 That run tested 12 tests and passed schema validation. It does NOT test the N01-T08 wording/test update in this pack.
 
-Updated test commit: Pending creation.
-Updated CI run: Pending execution.
-Do not issue a final verdict until the updated commit and run identifiers are filled in and verified.
+Updated test/source commit: 9cd36fb3bf488ae50d679a33295682110b1ea348
+Updated CI run: #46709756023
+CI URL: https://github.com/FreeFarOrg/MSEI-Pilot/actions/runs/46709756023
+CI job ID: 142865684589
+CI conclusion: SUCCESS
+Observed test result: 12 tests passed; the renamed N01-T08 mutation-isolation test passed; schema-validation step passed.
+Runtime: GitHub-hosted Ubuntu 26.04.1; CPython 3.12.16
+Command: python -m unittest discover -s tests -v
+Working directory: prototype/dosa-decision-registry
+Checkout verification: workflow log shows checked-out branch head and exact SHA 9cd36fb3bf488ae50d679a33295682110b1ea348.
+
+The CI run verifies the updated commit. It is not independent verification. The independent auditor must still obtain and inspect the exact commit and independently reproduce the relevant tests before issuing a final verdict.
 
 ## 8. Required independent procedure
 
