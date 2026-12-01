@@ -13,7 +13,7 @@ This ledger is the central register of stage-entry, review, ratification, verifi
 
 The ledger is a control record, not an approval by itself. A status of `READY_FOR_REVIEW`, a passing CI run, a PR review, or an evaluator verdict does not automatically authorize another gate, a merge, deployment, or finding closure.
 
-Until this ledger is explicitly approved by the Human Owner, it is a proposed governance artifact. Existing project constraints remain in force.
+GL-00 approval adopts version 0.1 at the exact commit recorded in the approval event. Version 0.1.1 records that decision and the accepted future architecture direction. PR review and merge of this documentation change remain separate controls. Existing project constraints remain in force.
 
 ## 2. Status vocabulary
 
@@ -112,7 +112,26 @@ As inspected on 2026-12-02:
 
 These are a dated snapshot, not live status. Revalidate against GitHub before making a decision.
 
-## 9. Future architecture direction — governed State Machine (not yet implemented)\n\nThe Human Owner has accepted the architectural direction to evolve the ledger into a State Machine and, subsequently, the DOSA Governance Engine. This is a roadmap decision only; it does not authorize implementation, activation, or autonomous gate passage.\n\nMinimum design invariants for the future engine:\n\n1. **Closed transition model:** every gate has an explicit state set and an allow-listed transition table; unspecified transitions are denied.\n2. **Precondition evaluation:** each transition declares machine-checkable preconditions and evidence predicates; missing, stale, contradictory, or unverifiable evidence blocks transition.\n3. **Authorization binding:** approvals are attributable to an authorized principal/role, scoped to a gate and action, time-bound where appropriate, and bound to exact artifact/version/evidence identifiers.\n4. **Separation of duties:** an agent that prepares evidence or proposes a transition cannot approve its own work where independence is required. Human-only decisions remain human-only.\n5. **Non-transitive permissions:** passing one gate never implicitly passes another gate or grants merge, deployment, finding-closure, or execution authority.\n6. **Append-only audit trail:** record the prior state, requested transition, evaluated predicates, evidence hashes/refs, actor, authorization, timestamp, decision, and reason. Corrections supersede records; they do not erase them.\n7. **Fail-closed operation:** policy-engine outage, identity uncertainty, evidence retrieval failure, or evaluation error must block the transition rather than assume permission.\n8. **Policy/version control:** every decision records the policy version and engine version used; policy changes require review and cannot retroactively rewrite prior decisions.\n9. **Human override boundary:** any emergency override must be explicit, narrowly scoped, time-limited, attributable, reasoned, and independently auditable; no silent bypass.\n10. **Shadow-mode rollout:** first run in observe-only mode against the human ledger, compare decisions, resolve discrepancies, then pilot enforcement on low-risk transitions before extending to development, audit, and deployment agents.\n\nSuggested staged evolution: `Ledger v0.x (human-readable source of truth)` → `Transition Contract + machine-readable schema` → `Policy/Authorization service` → `Evidence registry + append-only audit log` → `DOSA Governance Engine` → `agent-wide enforcement`. The Markdown ledger remains the human-readable canonical record until a separately approved migration establishes a single authoritative source.\n\n## 10. Change history
+## 9. Future architecture direction — governed State Machine (not yet implemented)
+
+The Human Owner has accepted the architectural direction to evolve the ledger into a State Machine and, subsequently, the DOSA Governance Engine. This is a roadmap decision only; it does not authorize implementation, activation, or autonomous gate passage.
+
+Minimum design invariants for the future engine:
+
+1. **Closed transition model:** every gate has an explicit state set and an allow-listed transition table; unspecified transitions are denied.
+2. **Precondition evaluation:** each transition declares machine-checkable preconditions and evidence predicates; missing, stale, contradictory, or unverifiable evidence blocks transition.
+3. **Authorization binding:** approvals are attributable to an authorized principal/role, scoped to a gate and action, time-bound where appropriate, and bound to exact artifact/version/evidence identifiers.
+4. **Separation of duties:** an agent that prepares evidence or proposes a transition cannot approve its own work where independence is required. Human-only decisions remain human-only.
+5. **Non-transitive permissions:** passing one gate never implicitly passes another gate or grants merge, deployment, finding-closure, or execution authority.
+6. **Append-only audit trail:** record the prior state, requested transition, evaluated predicates, evidence hashes/refs, actor, authorization, timestamp, decision, and reason. Corrections supersede records; they do not erase them.
+7. **Fail-closed operation:** policy-engine outage, identity uncertainty, evidence retrieval failure, or evaluation error must block the transition rather than assume permission.
+8. **Policy/version control:** every decision records the policy version and engine version used; policy changes require review and cannot retroactively rewrite prior decisions.
+9. **Human override boundary:** any emergency override must be explicit, narrowly scoped, time-limited, attributable, reasoned, and independently auditable; no silent bypass.
+10. **Shadow-mode rollout:** first run in observe-only mode against the human ledger, compare decisions, resolve discrepancies, then pilot enforcement on low-risk transitions before extending to development, audit, and deployment agents.
+
+Suggested staged evolution: `Ledger v0.x (human-readable source of truth)` → `Transition Contract + machine-readable schema` → `Policy/Authorization service` → `Evidence registry + append-only audit log` → `DOSA Governance Engine` → `agent-wide enforcement`. The Markdown ledger remains the human-readable canonical record until a separately approved migration establishes a single authoritative source.
+
+## 10. Change history
 
 | Date (UTC) | Version | Change | Approval |
 |---|---|---|---|
