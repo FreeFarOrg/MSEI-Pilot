@@ -100,6 +100,38 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(GENESIS_HASH, row["previous_hash"])
             self.assertEqual(row["record_hash"], json.loads(path.read_text(encoding="utf-8"))["record_hash"])
 
+    def test_n01_red_green_against_pre_fix_implementation(self):
+        import importlib.util
+        import subprocess
+
+        baseline_commit = "a7f935a9e6135ae77483c85e2e53e23448b87789"
+        baseline_path = "prototype/dosa-decision-registry/registry.py"
+        baseline_source = subprocess.run(
+            ["git", "show", f"{baseline_commit}:{baseline_path}"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+
+        with tempfile.TemporaryDirectory() as tmp:
+            module_path = Path(tmp) / "baseline_registry.py"
+            module_path.write_text(baseline_source, encoding="utf-8")
+            spec = importlib.util.spec_from_file_location("baseline_registry", module_path)
+            baseline = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(baseline)
+
+            vulnerable_path = Path(tmp) / "baseline-events.jsonl"
+            injected = sample_event("baseline-injected")
+            injected["sequence"] = 999
+            baseline.append_event(vulnerable_path, injected)
+            baseline_row = json.loads(vulnerable_path.read_text(encoding="utf-8"))
+            self.assertEqual(999, baseline_row["sequence"])
+
+            fixed_path = Path(tmp) / "fixed-events.jsonl"
+            fixed_event = sample_event("fixed-injected")
+            fixed_event["sequence"] = 999
+            with self.assertRaisesRegex(ValueError, "Reserved system-managed"):
+                append_event(fixed_path, fixed_event)
+            self.assertFalse(fixed_path.exists())
+
     def test_returned_event_mutation_does_not_change_persisted_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
