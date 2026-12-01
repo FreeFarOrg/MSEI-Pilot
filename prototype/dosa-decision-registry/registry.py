@@ -49,7 +49,16 @@ def append_jsonl(path: str | Path, row: dict[str, Any], id_field: str) -> dict[s
     with target.open("a",encoding="utf-8") as out: out.write(json.dumps(row,sort_keys=True,ensure_ascii=False)+"\n")
     return row
 
+RESERVED_EVENT_FIELDS = frozenset({"registry_version", "sequence", "previous_hash", "record_hash"})
+
+
 def append_event(path: str | Path, event: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(event, dict):
+        raise ValueError("Event payload must be an object.")
+    injected = RESERVED_EVENT_FIELDS.intersection(event)
+    if injected:
+        names = ", ".join(sorted(injected))
+        raise ValueError(f"Reserved system-managed event field(s): {names}.")
     action = event.get("action")
     if not isinstance(action, str) or action not in ACTIONS: raise ValueError("Unsupported registry action.")
     required=("event_id","decision_id","report_id","proposal_id","source","actor","occurred_at","scope")
