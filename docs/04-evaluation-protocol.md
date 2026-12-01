@@ -90,3 +90,17 @@ DOSA is useful only if it improves the accuracy and timeliness of management awa
 - Do not count a finding as confirmed until evidence or adjudication supports it.
 - Record disagreements rather than hiding them in a blended consensus.
 - DOSA must show source timestamps, data freshness, missing telemetry, and confidence rationale for every material management claim.
+
+
+## 9. Evaluation provenance and independence (EPIP)
+
+All evaluator outputs used in a pilot decision or assurance gate must follow [MSEI Evaluation Provenance and Independence Policy (EPIP) v0.1](governance/EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md) and validate against [Evaluation Record Schema](../schemas/evaluation-record.schema.json).
+
+- Label single-agent analysis, multi-agent assessment, document-only review, independent evidence review, and independent execution audit according to the work actually performed (E0–E4).
+- Record evaluator identity/role, development-chain relationship, exact artifact/commit, evidence access mode, independence dimensions, verdict, limitations, and timestamp.
+- Different model names or multiple agent opinions do not establish independence by themselves.
+- CI results are evidence of the specified CI run; they are not independent audit results.
+- An access-limited documentary response may be E0 and may correctly conclude NOT_VERIFIABLE. It must not be presented as E3/E4.
+- DOSA must keep evaluator verdict, finding lifecycle state, and Human Owner authorization as separate fields and decisions.
+
+EPIP v0.1 is proposed and not effective until ratified by the Human Owner. This protocol reference does not itself constitute ratification.

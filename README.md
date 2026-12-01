@@ -33,6 +33,8 @@ No open-source license has been selected yet. Until a license and contribution t
 - [Agent Charter](docs/02-agent-charter.md)
 - [Security and Governance](docs/03-security-and-governance.md)
 - [Evaluation Protocol](docs/04-evaluation-protocol.md)
+- [EPIP — Evaluation Provenance and Independence Policy (proposed)](docs/governance/EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md)
+- [Evaluation Record JSON Schema](schemas/evaluation-record.schema.json)
 - [Pilot Roadmap](docs/05-pilot-roadmap.md)
 - [DOSA Data and Reporting Contract](docs/06-dosa-data-contract.md)
 - [Controlled Glossary and Acronym Register](docs/07-glossary.md)
