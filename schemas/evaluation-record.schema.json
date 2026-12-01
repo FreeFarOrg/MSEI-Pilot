@@ -322,5 +322,114 @@
     "owner_decision_ref": {
       "type": "string"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evaluation_class": {
+            "enum": [
+              "E3",
+              "E4"
+            ]
+          }
+        },
+        "required": [
+          "evaluation_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "independence": {
+            "properties": {
+              "identity_separation": {
+                "const": true
+              },
+              "development_chain_separation": {
+                "const": true
+              },
+              "evidence_access_independence": {
+                "const": true
+              },
+              "decision_independence": {
+                "const": true
+              }
+            },
+            "required": [
+              "identity_separation",
+              "development_chain_separation",
+              "evidence_access_independence",
+              "decision_independence"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evaluation_class": {
+            "const": "E4"
+          }
+        },
+        "required": [
+          "evaluation_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "independence": {
+            "properties": {
+              "execution_independence": {
+                "const": true
+              }
+            },
+            "required": [
+              "execution_independence"
+            ]
+          },
+          "evidence_reviewed": {
+            "contains": {
+              "properties": {
+                "access_mode": {
+                  "const": "independently_executed"
+                }
+              },
+              "required": [
+                "access_mode"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "properties": {
+              "artifact_type": {
+                "const": "git_commit"
+              }
+            },
+            "required": [
+              "artifact_type"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "required": [
+              "commit_sha"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
