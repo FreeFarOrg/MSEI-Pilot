@@ -1,8 +1,8 @@
 # MSEI Central Gate Ledger
 
 **Document ID:** MSEI-GATE-LEDGER-001  
-**Version:** 0.1  
-**Status:** Proposed operational control; pending Human Owner approval  
+**Version:** 0.1.1  
+**Status:** Human Owner approved baseline; PR review and merge remain separate  
 **Snapshot date:** 2026-12-02  
 **Repository:** `FreeFarOrg/MSEI-Pilot`  
 **Canonical path:** `docs/governance/GATE-LEDGER.md`
@@ -37,7 +37,7 @@ Snapshot is based on repository/PR state inspected on 2026-12-02. Roles are used
 
 | Gate ID | Gate / controlled object | Accountable owner | Required evidence for passage | Current status | Approval date | Authorized passage authority |
 |---|---|---|---|---|---|---|
-| GL-00 | Adopt this central ledger | Human Owner | Explicit approval of MSEI-GATE-LEDGER-001 v0.1, exact commit reference, scope, and timestamp | PENDING_APPROVAL | — | Human Owner |
+| GL-00 | Adopt this central ledger | Human Owner | Explicit approval of MSEI-GATE-LEDGER-001 v0.1, exact commit reference, scope, and timestamp | PASS | 2026-12-02; GitHub decision comment #7327095279 | Human Owner |
 | PR-08 | PR #8 — EPIP policy and evaluation schema | PR author / Maintainer prepares; designated independent reviewer reviews | Review of exact head commit `85e550869c701442a55f33f3da2ca67f1a80ded6`; CI results from GitHub; review comments resolved or dispositioned; explicit review decision | PENDING_REVIEW (OPEN, DRAFT, NOT MERGED) | — | Authorized PR reviewer; merge remains separately controlled |
 | EPIP-01 | Formal ratification of EPIP v0.1 | Human Owner | Review of exact policy version and scope; explicit ratification event recording policy ID `MSEI-EPIP-001`, version, exact commit/blob, timestamp, and scope | PENDING_APPROVAL (PROPOSED, NOT RATIFIED) | — | Human Owner only |
 | PR-09 | PR #9 — DOSA evaluator trust/independence design | PR author / Maintainer prepares; designated independent reviewer reviews | Review of exact head commit `a3cc8aae7414f96e3a9d5b872272aabaf540c051`; document integrity and scope review; explicit review decision | PENDING_REVIEW (OPEN, DRAFT, NOT MERGED) | — | Authorized PR reviewer; merge remains separately controlled |
@@ -112,11 +112,12 @@ As inspected on 2026-12-02:
 
 These are a dated snapshot, not live status. Revalidate against GitHub before making a decision.
 
-## 9. Change history
+## 9. Future architecture direction — governed State Machine (not yet implemented)\n\nThe Human Owner has accepted the architectural direction to evolve the ledger into a State Machine and, subsequently, the DOSA Governance Engine. This is a roadmap decision only; it does not authorize implementation, activation, or autonomous gate passage.\n\nMinimum design invariants for the future engine:\n\n1. **Closed transition model:** every gate has an explicit state set and an allow-listed transition table; unspecified transitions are denied.\n2. **Precondition evaluation:** each transition declares machine-checkable preconditions and evidence predicates; missing, stale, contradictory, or unverifiable evidence blocks transition.\n3. **Authorization binding:** approvals are attributable to an authorized principal/role, scoped to a gate and action, time-bound where appropriate, and bound to exact artifact/version/evidence identifiers.\n4. **Separation of duties:** an agent that prepares evidence or proposes a transition cannot approve its own work where independence is required. Human-only decisions remain human-only.\n5. **Non-transitive permissions:** passing one gate never implicitly passes another gate or grants merge, deployment, finding-closure, or execution authority.\n6. **Append-only audit trail:** record the prior state, requested transition, evaluated predicates, evidence hashes/refs, actor, authorization, timestamp, decision, and reason. Corrections supersede records; they do not erase them.\n7. **Fail-closed operation:** policy-engine outage, identity uncertainty, evidence retrieval failure, or evaluation error must block the transition rather than assume permission.\n8. **Policy/version control:** every decision records the policy version and engine version used; policy changes require review and cannot retroactively rewrite prior decisions.\n9. **Human override boundary:** any emergency override must be explicit, narrowly scoped, time-limited, attributable, reasoned, and independently auditable; no silent bypass.\n10. **Shadow-mode rollout:** first run in observe-only mode against the human ledger, compare decisions, resolve discrepancies, then pilot enforcement on low-risk transitions before extending to development, audit, and deployment agents.\n\nSuggested staged evolution: `Ledger v0.x (human-readable source of truth)` → `Transition Contract + machine-readable schema` → `Policy/Authorization service` → `Evidence registry + append-only audit log` → `DOSA Governance Engine` → `agent-wide enforcement`. The Markdown ledger remains the human-readable canonical record until a separately approved migration establishes a single authoritative source.\n\n## 10. Change history
 
 | Date (UTC) | Version | Change | Approval |
 |---|---|---|---|
-| 2026-12-02 | 0.1 | Initial central gate register and hard-stop rules; proposed, pending Human Owner approval | Not approved |
+| 2026-12-02 | 0.1 | Initial central gate register and hard-stop rules; approved subject | Human Owner approval recorded in PR #10 comment #7327095279, bound to commit `da90db43d3d4d365fa99646189a5d69956690c15` |
+| 2026-12-02 | 0.1.1 | Recorded GL-00 approval and added the future State Machine / DOSA Governance Engine architecture direction; no other gate status changed | Administrative synchronization of the GL-00 decision; not a new approval of downstream gates |
 
 ---
 **Control statement:** This ledger records and constrains decisions; it does not grant itself authority. No stage, PR, finding, or deployment may advance solely because this document exists.
