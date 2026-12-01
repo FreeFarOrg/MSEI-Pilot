@@ -48,6 +48,22 @@ This specification does not establish that any evaluator is independent, depende
 - Evidence-access records
 - Independence status and supporting references
 
+
+### 3.2.1 Privacy and Security Controls
+
+Evaluator identity, affiliation, employment, financial, and relationship information may be personal or confidential data. The report must apply the following controls:
+
+- **Purpose limitation:** process evaluator data only to assess trust, independence, conflicts of interest, and auditability within the defined project scope.
+- **Data minimization:** retain only attributes necessary for a defensible assessment. Prefer stable pseudonymous evaluator IDs and references to controlled records over copying names, contact details, or unnecessary personal data into the report.
+- **Access control:** restrict identifiable source records to explicitly authorized roles using least-privilege, role-based access. The ordinary management report should expose only the detail needed by its audience.
+- **Protection:** protect stored and transmitted records with appropriate encryption and secure key management. Never include passwords, access tokens, private keys, or unrelated secrets.
+- **Retention and deletion:** define retention periods by data category and purpose. Delete or irreversibly anonymize data when no longer necessary, subject to documented legal, contractual, or audit-preservation requirements.
+- **Traceability:** log access, export, modification, and deletion of sensitive evaluator records. Logs must not themselves expose unnecessary personal data.
+- **Legal and jurisdictional review:** before collecting identifiable or special-category information, establish the applicable legal basis, jurisdiction, notice requirements, and any required review by the responsible privacy or legal function.
+- **Uncertainty handling:** missing, withheld, or unverifiable personal information must be recorded as unknown or not verifiable; it must not be treated as evidence of independence or misconduct.
+
+This specification does not authorize collection of sensitive personal data. Any such collection requires a separate necessity, proportionality, and lawful-basis assessment.
+
 ### 3.3 Dependency Analysis
 
 - Identity dependencies
@@ -55,6 +71,22 @@ This specification does not establish that any evaluator is independent, depende
 - Development and supply-chain dependencies
 - Shared infrastructure or model dependencies
 - Evidence and decision dependencies
+
+
+The dependency registry should distinguish at least the following relationship classes, recording the source, evidence, scope, validity period, and confidence for each identified relationship:
+
+- **Identity and control:** shared beneficial control, identity linkage, common account administration, or delegated authority.
+- **Organizational:** common employer, parent/subsidiary, ownership, board or management control, organizational unit, or formal partnership.
+- **Financial and commercial:** funding, sponsorship, investment, material financial interest, paid evaluation, procurement, or other material commercial relationship.
+- **Employment and contractual:** current or relevant prior employment, consulting, subcontracting, joint delivery, or contractual dependence.
+- **Model and provider:** common foundation model, model vendor, model hosting provider, fine-tuning lineage, or materially shared model configuration.
+- **Development and supply chain:** shared developers, maintainers, code repositories, build pipelines, evaluation harnesses, software dependencies, or release authority.
+- **Infrastructure and operations:** common cloud tenant, hosting, identity provider, administrator, network boundary, runtime, or operational support team.
+- **Data and evidence:** shared datasets, evidence collectors, source repositories, test fixtures, provenance services, or access-control administrators.
+- **Decision and governance:** common approver, reviewer, policy owner, escalation authority, or approval chain.
+- **Personal or other relationships:** only where relevant, proportionate, lawfully obtained, and supported by verified evidence; do not infer relationships from names or incidental similarity.
+
+A shared provider or tool is a dependency indicator, not automatic proof of evaluator non-independence. Its materiality must be assessed against the evaluator's actual control, access, decision authority, and ability to independently inspect primary evidence.
 
 ### 3.4 Evidence Provenance
 
@@ -83,6 +115,29 @@ This specification does not establish that any evaluator is independent, depende
 - Shared development or organizational dependencies
 - Shared or fabricated evidence indicators
 - Alternative explanations and uncertainty
+
+
+### 3.6.1 Conflict-of-Interest Assessment
+
+Assess conflicts of interest separately from technical or organizational dependency and separately from any allegation of collusion. The assessment should cover, where relevant and lawfully supportable:
+
+- Direct or indirect financial interests in the evaluated party, artifact, outcome, or supplier.
+- Current or recent employment, consulting, subcontracting, or other paid relationships.
+- Contractual obligations, sponsorship, grants, or material commercial relationships.
+- Governance, ownership, management, or decision-making roles that could influence the evaluation.
+- Prior involvement in designing, implementing, operating, or approving the artifact under review.
+- Other material interests or relationships that could reasonably be perceived to affect impartiality.
+
+For each declared or identified conflict, record:
+
+- Conflict ID, evaluator ID, category, and concise description.
+- Source and verification status; distinguish self-declaration from independently corroborated evidence.
+- Materiality, scope, relevant dates, and assessment rationale.
+- Whether the evaluator disclosed the conflict before participating.
+- Mitigation decision: no material conflict, safeguards required, restricted participation, or recusal.
+- Decision owner, decision timestamp, review/expiry date, and any appeal or reassessment.
+
+A disclosed conflict is not, by itself, evidence of misconduct or collusion. Non-disclosure is not proof of intent. Where a material conflict cannot be adequately mitigated, the evaluator must not provide the affected independent approval; the matter must be escalated to the designated Human Owner or authorized governance role. The report must preserve the distinction between declared facts, verified facts, risk judgments, and unresolved allegations.
 
 ### 3.7 Test Results
 
@@ -206,6 +261,8 @@ A risk indicator is not, by itself, proof of collusion. Reports must distinguish
 8. Missing provenance or dependency data must not be interpreted as independence.
 9. The report must be reproducible from preserved inputs and rule versions.
 10. Claims of collusion must be evidence-qualified and must include alternative explanations.
+11. Dependency, conflict-of-interest, and collusion assessments must be represented as distinct analytical outcomes; one must not be silently substituted for another.
+12. Identifiable evaluator records must be protected by the privacy and security controls in Section 3.2.1, with access and retention decisions auditable.
 
 ## 7. Execution gates and sequence
 
