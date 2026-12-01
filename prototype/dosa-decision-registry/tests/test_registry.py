@@ -102,22 +102,15 @@ class RegistryTests(unittest.TestCase):
 
     def test_n01_red_green_against_pre_fix_implementation(self):
         import importlib.util
-        import subprocess
 
-        baseline_commit = "a7f935a9e6135ae77483c85e2e53e23448b87789"
-        baseline_path = "prototype/dosa-decision-registry/registry.py"
-        baseline_source = subprocess.run(
-            ["git", "show", f"{baseline_commit}:{baseline_path}"],
-            check=True, capture_output=True, text=True,
-        ).stdout
+        # The baseline source is vendored as a test fixture so this differential
+        # test remains reproducible from a source archive without .git history.
+        fixture_path = Path(__file__).parent / "fixtures" / "registry_pre_fix.py"
+        spec = importlib.util.spec_from_file_location("baseline_registry", fixture_path)
+        baseline = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(baseline)
 
         with tempfile.TemporaryDirectory() as tmp:
-            module_path = Path(tmp) / "baseline_registry.py"
-            module_path.write_text(baseline_source, encoding="utf-8")
-            spec = importlib.util.spec_from_file_location("baseline_registry", module_path)
-            baseline = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(baseline)
-
             vulnerable_path = Path(tmp) / "baseline-events.jsonl"
             injected = sample_event("baseline-injected")
             injected["sequence"] = 999
