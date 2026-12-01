@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "prototype/dosa-decision-registry/**"
+      - "schemas/evaluation-record.schema.json"
+      - "docs/governance/EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md"
+      - "docs/04-evaluation-protocol.md"
+      - "docs/03-security-and-governance.md"
+      - "docs/governance/audits/AUDIT-FINDING-REGISTER-v0.1.md"
       - ".github/workflows/dosa-decision-registry.yml"
   push:
     branches:
@@ -11,6 +16,11 @@ on:
       - "fix/registry-integrity-v0.1.1-pr6"
     paths:
       - "prototype/dosa-decision-registry/**"
+      - "schemas/evaluation-record.schema.json"
+      - "docs/governance/EPIP-EVALUATION-PROVENANCE-AND-INDEPENDENCE-v0.1.md"
+      - "docs/04-evaluation-protocol.md"
+      - "docs/03-security-and-governance.md"
+      - "docs/governance/audits/AUDIT-FINDING-REGISTER-v0.1.md"
       - ".github/workflows/dosa-decision-registry.yml"
   workflow_dispatch:
 
@@ -45,3 +55,81 @@ jobs:
                   validate(json.loads(line), schema)
           PY
           fi
+
+      - name: Validate EPIP evaluation record schema
+        run: |
+          python -m pip install jsonschema==4.23.0
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+          schema = json.loads(Path("schemas/evaluation-record.schema.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          validator = Draft202012Validator(schema, format_checker=FormatChecker())
+          base = {
+              "schema_version": "0.1.0",
+              "evaluation_id": "EVAL-SCHEMA-TEST-001",
+              "subject_id": "MSEI-SCHEMA-TEST",
+              "evaluator": {
+                  "evaluator_id": "fixture-evaluator",
+                  "evaluator_type": "external_ai",
+                  "development_chain_relationship": "external"
+              },
+              "evaluation_class": "E0",
+              "method": "Synthetic schema self-test",
+              "scope": {"artifact_type": "document", "artifact_ref": "synthetic-fixture"},
+              "evidence_reviewed": [{
+                  "evidence_id": "SYNTH-001",
+                  "evidence_type": "document",
+                  "access_mode": "directly_inspected",
+                  "description": "Synthetic fixture only"
+              }],
+              "independence": {
+                  "identity_separation": False,
+                  "development_chain_separation": False,
+                  "evidence_access_independence": False,
+                  "execution_independence": False,
+                  "decision_independence": False
+              },
+              "verdict": "NOT_VERIFIABLE",
+              "criteria_assessed": [],
+              "findings": [],
+              "limitations": ["Synthetic fixture; not a real audit record"],
+              "evaluated_at": "2026-12-01T00:00:00Z"
+          }
+          validator.validate(base)
+          e3 = json.loads(json.dumps(base))
+          e3["evaluation_class"] = "E3"
+          e3["scope"] = {
+              "artifact_type": "git_commit",
+              "artifact_ref": "a" * 40,
+              "commit_sha": "a" * 40
+          }
+          e3["independence"] = {
+              "identity_separation": True,
+              "development_chain_separation": True,
+              "evidence_access_independence": True,
+              "execution_independence": False,
+              "decision_independence": True
+          }
+          validator.validate(e3)
+          invalid_e3 = json.loads(json.dumps(e3))
+          invalid_e3["independence"]["evidence_access_independence"] = False
+          try:
+              validator.validate(invalid_e3)
+          except ValidationError:
+              pass
+          else:
+              raise AssertionError("E3 must reject missing evidence-access independence")
+          e4 = json.loads(json.dumps(e3))
+          e4["evaluation_class"] = "E4"
+          e4["independence"]["execution_independence"] = True
+          e4["evidence_reviewed"].append({
+              "evidence_id": "SYNTH-EXEC-001",
+              "evidence_type": "test_output",
+              "access_mode": "independently_executed",
+              "description": "Synthetic execution evidence"
+          })
+          validator.validate(e4)
+          print("EPIP schema valid; E0/E3/E4 positive and E3 negative cases passed.")
+          PY
