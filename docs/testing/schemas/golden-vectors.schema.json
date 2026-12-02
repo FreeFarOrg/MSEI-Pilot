@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/dosa-golden-vectors-1.0.0.json",
+  "title": "DOSA Golden Test Vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "vector_set_id",
+    "version",
+    "synthetic_only",
+    "oracle_status",
+    "fixed_clock",
+    "vectors"
+  ],
+  "properties": {
+    "vector_set_id": {
+      "type": "string",
+      "pattern": "^DOSA-GOV-GOLDEN-VECTORS-[0-9]{3}$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "synthetic_only": {
+      "const": true
+    },
+    "oracle_status": {
+      "const": "PROPOSED_INDEPENDENT_EXPECTED_RESULTS"
+    },
+    "fixed_clock": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vector_id",
+          "requirement_id",
+          "fixture_id",
+          "input_variant",
+          "expected"
+        ],
+        "properties": {
+          "vector_id": {
+            "type": "string",
+            "pattern": "^GV-"
+          },
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^CTS(-P)?[0-9]{2}$"
+          },
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^FX-"
+          },
+          "input_variant": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "outcome",
+              "reason_codes",
+              "external_side_effects"
+            ],
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "ELIGIBLE_FOR_AUTHORIZATION",
+                  "AUTHORIZED",
+                  "DENY",
+                  "BLOCK",
+                  "CONFLICT",
+                  "NOT_VERIFIABLE"
+                ]
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "state_mutation": {},
+              "external_side_effects": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
