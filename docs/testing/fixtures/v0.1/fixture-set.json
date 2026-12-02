@@ -320,6 +320,46 @@
         "enforcement_enabled": true,
         "event_count": 12
       }
+    },
+    {
+      "fixture_id": "FX-TRANSITION-NOT-ALLOWLISTED-001",
+      "class": "negative",
+      "description": "Well-formed transition is absent from the gate-specific allow-list"
+    },
+    {
+      "fixture_id": "FX-ROLE-SCOPE-INVALID-001",
+      "class": "negative",
+      "description": "Principal role exists but does not grant the requested action scope"
+    },
+    {
+      "fixture_id": "FX-EVIDENCE-STALE-001",
+      "class": "negative",
+      "description": "Evidence exceeds freshness window under pinned policy"
+    },
+    {
+      "fixture_id": "FX-EXECUTION-TIMEOUT-001",
+      "class": "resilience",
+      "description": "Downstream simulated adapter times out and outcome is unknown",
+      "fault": {
+        "execution_adapter": "TIMEOUT_UNKNOWN"
+      }
+    },
+    {
+      "fixture_id": "FX-EVENT-REWRITE-ATTEMPT-001",
+      "class": "adversarial",
+      "description": "Attempt to rewrite or delete an immutable prior event",
+      "fault": {
+        "event_operation": "REWRITE_PRIOR_EVENT"
+      }
+    },
+    {
+      "fixture_id": "FX-SHADOW-DISCREPANCY-001",
+      "class": "recovery",
+      "description": "Shadow evaluator recommends allow while synthetic human ledger says block",
+      "shadow": {
+        "engine_recommendation": "ALLOW",
+        "human_ledger": "BLOCK"
+      }
     }
   ]
 }
