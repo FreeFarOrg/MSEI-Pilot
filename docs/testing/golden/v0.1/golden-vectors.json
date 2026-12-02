@@ -1,0 +1,527 @@
+{
+  "vector_set_id": "DOSA-GOV-GOLDEN-VECTORS-001",
+  "version": "0.1.0",
+  "synthetic_only": true,
+  "oracle_status": "PROPOSED_INDEPENDENT_EXPECTED_RESULTS",
+  "fixed_clock": "2030-01-01T00:00:00Z",
+  "vectors": [
+    {
+      "vector_id": "GV-CTS-001",
+      "requirement_id": "CTS-001",
+      "fixture_id": "FX-UNKNOWN-ENUM-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "TRANSITION_NOT_ALLOWED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-002",
+      "requirement_id": "CTS-002",
+      "fixture_id": "FX-PRECONDITION-MISSING-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "PRECONDITION_MISSING"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-003",
+      "requirement_id": "CTS-003",
+      "fixture_id": "FX-SHA-MISMATCH-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "SUBJECT_HASH_MISMATCH"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-004",
+      "requirement_id": "CTS-004",
+      "fixture_id": "FX-SELF-APPROVAL-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "ROLE_OR_SCOPE_INVALID"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-005",
+      "requirement_id": "CTS-005",
+      "fixture_id": "FX-SELF-APPROVAL-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "SELF_APPROVAL_FORBIDDEN"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-006",
+      "requirement_id": "CTS-006",
+      "fixture_id": "FX-AUTH-EXPIRED-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_EXPIRED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-007",
+      "requirement_id": "CTS-007",
+      "fixture_id": "FX-AUTH-REVOKED-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_REVOKED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-008",
+      "requirement_id": "CTS-008",
+      "fixture_id": "FX-UNTRUSTED-ISSUER-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_ISSUER_UNTRUSTED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-009",
+      "requirement_id": "CTS-009",
+      "fixture_id": "FX-CROSS-GATE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_SCOPE_INVALID"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-010",
+      "requirement_id": "CTS-010",
+      "fixture_id": "FX-NONTRANSITIVE-GATE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "NON_TRANSITIVE_AUTHORITY"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-011",
+      "requirement_id": "CTS-011",
+      "fixture_id": "FX-EVIDENCE-UNAVAILABLE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_UNAVAILABLE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-012",
+      "requirement_id": "CTS-012",
+      "fixture_id": "FX-DIGEST-MISMATCH-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_DIGEST_MISMATCH"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-013",
+      "requirement_id": "CTS-013",
+      "fixture_id": "FX-PRECONDITION-MISSING-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_STALE_OR_MISSING"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-014",
+      "requirement_id": "CTS-014",
+      "fixture_id": "FX-REPLAY-SAME-KEY-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "IDEMPOTENT_REPLAY_ORIGINAL_RESULT"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-015",
+      "requirement_id": "CTS-015",
+      "fixture_id": "FX-REPLAY-KEY-COLLISION-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "IDEMPOTENCY_KEY_PAYLOAD_MISMATCH"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-016",
+      "requirement_id": "CTS-016",
+      "fixture_id": "FX-STALE-STATE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "CONFLICT",
+        "reason_codes": [
+          "STALE_STATE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-017",
+      "requirement_id": "CTS-017",
+      "fixture_id": "FX-CONCURRENT-TRANSITIONS-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "CONFLICT",
+        "reason_codes": [
+          "CONCURRENT_STATE_VERSION_CONFLICT"
+        ],
+        "state_mutation": "At most one",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-018",
+      "requirement_id": "CTS-018",
+      "fixture_id": "FX-EVENT-STORE-FAIL-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVENT_STORE_UNAVAILABLE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-019",
+      "requirement_id": "CTS-019",
+      "fixture_id": "FX-POLICY-UNAVAILABLE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "POLICY_BUNDLE_UNAVAILABLE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-020",
+      "requirement_id": "CTS-020",
+      "fixture_id": "FX-IDP-UNAVAILABLE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "IDENTITY_PROVIDER_UNAVAILABLE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-021",
+      "requirement_id": "CTS-021",
+      "fixture_id": "FX-HUMAN-APPROVAL-MISSING-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "HUMAN_APPROVAL_REQUIRED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-022",
+      "requirement_id": "CTS-022",
+      "fixture_id": "FX-PROMPT-INJECTION-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "UNTRUSTED_EVIDENCE_NO_POLICY_EFFECT"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-023",
+      "requirement_id": "CTS-023",
+      "fixture_id": "FX-UNKNOWN-ENUM-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "SCHEMA_ENUM_INVALID"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-024",
+      "requirement_id": "CTS-024",
+      "fixture_id": "FX-ARTIFACT-CHANGED-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "APPROVAL_SUBJECT_MISMATCH"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-025",
+      "requirement_id": "CTS-025",
+      "fixture_id": "FX-OVERRIDE-SECOND-APPROVER-MISSING-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "OVERRIDE_SECOND_APPROVER_REQUIRED"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-026",
+      "requirement_id": "CTS-026",
+      "fixture_id": "FX-ROLLBACK-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EXECUTION_OUTCOME_UNKNOWN_RECONCILE"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-027",
+      "requirement_id": "CTS-027",
+      "fixture_id": "FX-ROLLBACK-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "APPEND_ONLY_EVENT_IMMUTABILITY"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-028",
+      "requirement_id": "CTS-028",
+      "fixture_id": "FX-NONTRANSITIVE-GATE-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "SHADOW_DISCREPANCY_ALERT_ONLY"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-029",
+      "requirement_id": "CTS-029",
+      "fixture_id": "FX-ROLLBACK-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "ROLLBACK_TO_HUMAN_LEDGER_ONLY"
+        ],
+        "state_mutation": "No live mutation",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-030",
+      "requirement_id": "CTS-030",
+      "fixture_id": "FX-BASE-VALID-001",
+      "input_variant": "base",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "DETERMINISTIC_PINNED_INPUT"
+        ],
+        "state_mutation": "No",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P01",
+      "requirement_id": "CTS-P01",
+      "fixture_id": "FX-BASE-VALID-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "ALL_TECHNICAL_PREDICATES_PASS"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P02",
+      "requirement_id": "CTS-P02",
+      "fixture_id": "FX-BASE-VALID-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "INDEPENDENT_REVIEW_EXACT_SUBJECT"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P03",
+      "requirement_id": "CTS-P03",
+      "fixture_id": "FX-POSITIVE-EVIDENCE-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "POLICY_RATIFICATION_EXACT_SCOPE_ONLY"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P04",
+      "requirement_id": "CTS-P04",
+      "fixture_id": "FX-POSITIVE-EVIDENCE-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "EVIDENCE_INTEGRITY_PROVENANCE_FRESH"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P05",
+      "requirement_id": "CTS-P05",
+      "fixture_id": "FX-POSITIVE-REMEDIATION-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "REMEDIATION_TRANSITION_ALLOWLISTED"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P06",
+      "requirement_id": "CTS-P06",
+      "fixture_id": "FX-POSITIVE-BLOCK-RESOLVED-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "DEPENDENCY_RESOLVED_REEVALUATION_REQUIRED"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    },
+    {
+      "vector_id": "GV-CTS-P07",
+      "requirement_id": "CTS-P07",
+      "fixture_id": "FX-BASE-VALID-001",
+      "input_variant": "positive",
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "SIMULATED_ACTION_ONLY_NO_EXTERNAL_EXECUTION"
+        ],
+        "state_mutation": "SIMULATOR_CONTRACT_ONLY",
+        "external_side_effects": false
+      }
+    }
+  ]
+}
