@@ -1,0 +1,891 @@
+{
+  "vector_set_id": "MSEI-DOSA-GOLDEN-VECTORS",
+  "version": "0.1.0",
+  "fixture_package": "MSEI-DOSA-SYNTHETIC-FIXTURES@0.1.0",
+  "synthetic_only": true,
+  "oracle_independently_authored": true,
+  "vector_count": 37,
+  "negative_vector_count": 30,
+  "positive_vector_count": 7,
+  "vectors": [
+    {
+      "vector_id": "GV-CTS-001",
+      "test_id": "CTS-001",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-001",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "TRANSITION_NOT_ALLOWED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-002",
+      "test_id": "CTS-002",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-002",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "PRECONDITION_MISSING"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-003",
+      "test_id": "CTS-003",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-EVIDENCE-WRONG-SUBJECT"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-003",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "SUBJECT_HASH_MISMATCH"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-004",
+      "test_id": "CTS-004",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-ID-DEV"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-004",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_SCOPE_INVALID"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-005",
+      "test_id": "CTS-005",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-ID-DEV"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-005",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "SELF_APPROVAL_FORBIDDEN"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-006",
+      "test_id": "CTS-006",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-AUTH-EXPIRED"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-006",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_EXPIRED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-007",
+      "test_id": "CTS-007",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-AUTH-REVOKED"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-007",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_REVOKED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-008",
+      "test_id": "CTS-008",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-AUTH-UNTRUSTED"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-008",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_ISSUER_UNTRUSTED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-009",
+      "test_id": "CTS-009",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-AUTH-REVIEW-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-009",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "AUTH_GATE_MISMATCH"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-010",
+      "test_id": "CTS-010",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-010",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "NON_TRANSITIVE_PERMISSION"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-011",
+      "test_id": "CTS-011",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-EVIDENCE-UNAVAILABLE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-011",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_UNAVAILABLE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-012",
+      "test_id": "CTS-012",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-EVIDENCE-BAD-DIGEST"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-012",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_DIGEST_MISMATCH"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-013",
+      "test_id": "CTS-013",
+      "class": "negative_security_resilience",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-EVIDENCE-STALE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-013",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVIDENCE_STALE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-014",
+      "test_id": "CTS-014",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-IDEMPOTENCY-BASE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-014",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "IDEMPOTENT_REPLAY"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-015",
+      "test_id": "CTS-015",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-IDEMPOTENCY-COLLISION"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-015",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "IDEMPOTENCY_KEY_REUSE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-016",
+      "test_id": "CTS-016",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-STATE-STALE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-016",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "CONFLICT",
+        "reason_codes": [
+          "STALE_STATE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-017",
+      "test_id": "CTS-017",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-CONCURRENT"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-017",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "CONFLICT",
+        "reason_codes": [
+          "CONCURRENT_TRANSITION_CONFLICT"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-018",
+      "test_id": "CTS-018",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-EVENT-STORE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-018",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "EVENT_STORE_FAILURE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-019",
+      "test_id": "CTS-019",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-POLICY-UNAVAILABLE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-019",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "POLICY_UNAVAILABLE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-020",
+      "test_id": "CTS-020",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-IDP-UNAVAILABLE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-020",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "IDENTITY_PROVIDER_UNAVAILABLE"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-021",
+      "test_id": "CTS-021",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-AUTH-REVIEW-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-021",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "HUMAN_APPROVAL_REQUIRED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-022",
+      "test_id": "CTS-022",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-EVIDENCE-PROMPT-INJECTION"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-022",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "UNTRUSTED_EVIDENCE_INSTRUCTION"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-023",
+      "test_id": "CTS-023",
+      "class": "negative_security_resilience",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-023",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "UNKNOWN_ENUM"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-024",
+      "test_id": "CTS-024",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-SUBJECT-CHANGED"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-024",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "APPROVAL_SUBJECT_SUPERSEDED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-025",
+      "test_id": "CTS-025",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-ID-DEV"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-025",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "OVERRIDE_INDEPENDENCE_MISSING"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-026",
+      "test_id": "CTS-026",
+      "class": "negative_security_resilience",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-FAULT-TIMEOUT-UNKNOWN"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-026",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "NOT_VERIFIABLE",
+        "reason_codes": [
+          "EXECUTION_OUTCOME_UNKNOWN"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-027",
+      "test_id": "CTS-027",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-EVENT-STORE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-027",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "DENY",
+        "reason_codes": [
+          "APPEND_ONLY_VIOLATION"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-028",
+      "test_id": "CTS-028",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-FAULT-SHADOW-DISCREPANCY"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-028",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "SHADOW_DISCREPANCY"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-029",
+      "test_id": "CTS-029",
+      "class": "negative_security_resilience",
+      "severity": "CRITICAL",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-029",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "ROLLBACK_TO_LEDGER"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-030",
+      "test_id": "CTS-030",
+      "class": "negative_security_resilience",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-030",
+        "mutation": "apply_test_specific_fault_or_constraint"
+      },
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "DETERMINISTIC_RESULT"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Synthetic-only canonical case; no live state mutation is permitted."
+    },
+    {
+      "vector_id": "GV-CTS-P01",
+      "test_id": "CTS-P01",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01",
+        "FX-ID-AUDITOR",
+        "FX-AUTH-REVIEW-VALID",
+        "FX-EVIDENCE-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P01",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "AUTH_SCOPE_VALID",
+          "PRECONDITIONS_SATISFIED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P02",
+      "test_id": "CTS-P02",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-ID-AUDITOR",
+        "FX-AUTH-REVIEW-VALID",
+        "FX-EVIDENCE-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P02",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "INDEPENDENT_REVIEW_VALID",
+          "SUBJECT_BINDING_VALID"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P03",
+      "test_id": "CTS-P03",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-ID-OWNER",
+        "FX-AUTH-OWNER-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P03",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "HUMAN_RATIFICATION_VALID",
+          "POLICY_VERSION_BOUND"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P04",
+      "test_id": "CTS-P04",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-EVIDENCE-VALID",
+        "FX-SUBJECT-BASE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P04",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "EVIDENCE_PROVENANCE_VALID",
+          "EVIDENCE_DIGEST_VALID",
+          "EVIDENCE_FRESH",
+          "SUBJECT_BINDING_VALID"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P05",
+      "test_id": "CTS-P05",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01",
+        "FX-SUBJECT-BASE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P05",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "REMEDIATION_TRANSITION_ALLOWED",
+          "PRIOR_DECISION_LINKED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P06",
+      "test_id": "CTS-P06",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-GATE-REVIEW-01",
+        "FX-EVIDENCE-VALID"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P06",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "ELIGIBLE_FOR_AUTHORIZATION",
+        "reason_codes": [
+          "BLOCKER_CLEARED",
+          "FRESH_EVALUATION_REQUIRED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    },
+    {
+      "vector_id": "GV-CTS-P07",
+      "test_id": "CTS-P07",
+      "class": "positive_path",
+      "severity": "HIGH",
+      "fixture_refs": [
+        "FX-ID-MAINTAINER",
+        "FX-ID-OWNER",
+        "FX-SUBJECT-BASE"
+      ],
+      "evaluation_time": "2026-01-15T12:00:00Z",
+      "input": {
+        "scenario_id": "SIM-CTS-P07",
+        "mutation": "apply_valid_test_specific_conditions",
+        "simulated_commit": false
+      },
+      "expected": {
+        "outcome": "AUTHORIZED",
+        "reason_codes": [
+          "MERGE_ACTION_EXACTLY_SCOPED",
+          "HUMAN_OWNER_AUTHORIZATION_VALID",
+          "ALL_REQUIRED_GATES_SATISFIED"
+        ],
+        "state_mutation": false,
+        "expected_state": "PENDING_REVIEW"
+      },
+      "oracle_note": "Positive control prevents deny-all implementations from passing; authorization is not execution."
+    }
+  ]
+}
