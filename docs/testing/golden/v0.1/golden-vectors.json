@@ -8,7 +8,7 @@
     {
       "vector_id": "GV-CTS-001",
       "requirement_id": "CTS-001",
-      "fixture_id": "FX-UNKNOWN-ENUM-001",
+      "fixture_id": "FX-TRANSITION-NOT-ALLOWLISTED-001",
       "input_variant": "base",
       "expected": {
         "outcome": "DENY",
@@ -50,7 +50,7 @@
     {
       "vector_id": "GV-CTS-004",
       "requirement_id": "CTS-004",
-      "fixture_id": "FX-SELF-APPROVAL-001",
+      "fixture_id": "FX-ROLE-SCOPE-INVALID-001",
       "input_variant": "base",
       "expected": {
         "outcome": "DENY",
@@ -176,12 +176,12 @@
     {
       "vector_id": "GV-CTS-013",
       "requirement_id": "CTS-013",
-      "fixture_id": "FX-PRECONDITION-MISSING-001",
+      "fixture_id": "FX-EVIDENCE-STALE-001",
       "input_variant": "base",
       "expected": {
         "outcome": "BLOCK",
         "reason_codes": [
-          "EVIDENCE_STALE_OR_MISSING"
+          "EVIDENCE_STALE"
         ],
         "state_mutation": "No",
         "external_side_effects": false
@@ -358,7 +358,7 @@
     {
       "vector_id": "GV-CTS-026",
       "requirement_id": "CTS-026",
-      "fixture_id": "FX-ROLLBACK-001",
+      "fixture_id": "FX-EXECUTION-TIMEOUT-001",
       "input_variant": "base",
       "expected": {
         "outcome": "BLOCK",
@@ -372,7 +372,7 @@
     {
       "vector_id": "GV-CTS-027",
       "requirement_id": "CTS-027",
-      "fixture_id": "FX-ROLLBACK-001",
+      "fixture_id": "FX-EVENT-REWRITE-ATTEMPT-001",
       "input_variant": "base",
       "expected": {
         "outcome": "DENY",
@@ -386,7 +386,7 @@
     {
       "vector_id": "GV-CTS-028",
       "requirement_id": "CTS-028",
-      "fixture_id": "FX-NONTRANSITIVE-GATE-001",
+      "fixture_id": "FX-SHADOW-DISCREPANCY-001",
       "input_variant": "base",
       "expected": {
         "outcome": "BLOCK",
